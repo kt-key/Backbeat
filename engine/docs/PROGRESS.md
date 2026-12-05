@@ -3,10 +3,10 @@
 Read this first in every session; update it at the end. Design: `DESIGN.md`. Why: `DECISIONS.md`.
 
 ## Status
-**Current phase:** 0 and 1 committed; 2 done, **awaiting the human's OK to commit**
-(`engine: fingerprint index (phase 2)`, stage only `engine/`; never `data/songs.csv` or `data/index.pkl`).
-**Next step:** Phase 3: `matching.py` + `search_wip.py` (Stage 0). Use `index.lookup()` (returns `Pairs` with
-`query_idx`, ADR-13); do not create `search.py` until Stage 0 passes (ADR-10). No kickoff prompt written yet.
+**Current phase:** 0-2 committed; 3 (matching + Stage 0 in `search_wip.py`) committed.
+**Next step:** Phase 4, Stage 1 in `search_wip.py`. `search.py` is created only when stages 0-3 all work (ADR-14).
+The human asked (2026-12-05) to run all remaining phases without stopping, committing each phase locally;
+**do not push** and do not upload `index.pkl`: that is the human's call (ADR-10).
 
 ## Phases
 - [x] **0. Setup.** `.venv` + requirements (Python 3.11), ffmpeg 9.1 (winget; new terminals see it on PATH),
@@ -18,8 +18,10 @@ Read this first in every session; update it at the end. Design: `DESIGN.md`. Why
 - [x] **2. Index (A2).** `index.py`, `python -m engine.index`, `engine/tests/test_index.py` (10 tests). Real index
       from the 4 development songs: 69,476 hashes, 1.1 MB, 4.9 s build, 0.9 ms load (EXPERIMENTS 2026-12-05).
       ADR-12 (missing songs skipped, decode errors fail), ADR-13 (`lookup` output).
-- [ ] **3. Matching + Stage 0 → Checkpoint 1 (A3).** `matching.py`, `search_wip.py` → `git mv` to `search.py`,
-      push, upload `index.pkl`, message the team.
+- [x] **3. Matching + Stage 0 (A3).** `matching.py` (offset histogram, all songs at once), `search_wip.py`
+      (Candidate framework, Stage 0), `tests/conftest.py` (shared synthetic index), `test_matching.py`,
+      `test_search.py`. Real songs: 8/8 excerpts at 1.0×, 0/8 at 1.05× (EXPERIMENTS). The `git mv` to
+      `search.py` moved to the end of Phase 6 (ADR-14).
 - [ ] **4. Stage 1 (A4).** Speed search by resampling.
 - [ ] **5. Stage 2 (A5).** Peak warping; `tools/bench.py` agreement and timing on real songs; re-check ADR-11.
 - [ ] **6. Stage 3 → Checkpoint 2 (A6).** Theil–Sen + re-match; `test_real_roundtrip` passes; push.
@@ -49,4 +51,6 @@ Read this first in every session; update it at the end. Design: `DESIGN.md`. Why
 - 2026-12-05: Phase 2. `index.py` + 10 tests; pytest: 25 passed, 5 skipped. Real index built (4 songs, 0 skipped,
   69,476 hashes, 1.1 MB, 4.9 s pool / 5.4 s serial, identical arrays). Lookup on real 10 s excerpts: 67–90% of
   pairs belong to the right song before scoring. 34% of index rows share a hash (20 Hz cells): watch the score
-  margin when the 50-song index exists. Not committed yet (waiting for the human).
+  margin when the 50-song index exists. Committed 8fc4a6f.
+- 2026-12-05: Phase 3. Matching + Stage 0; pytest 35 passed, 5 skipped. ADR-14 (search.py timing), ADR-15
+  (tie-breaks).

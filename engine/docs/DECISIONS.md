@@ -122,3 +122,22 @@ the status of an old one if it changes. Never delete entries.
   `expand_ranges`. No scoring and no unit conversion in `index.py`.
 - **Consequences.** `matching.py` gets everything it needs from one call. Measured 0.3–0.7 ms per 10 s query on
   the 4-song index (EXPERIMENTS 2026-12-05). Status: accepted.
+
+## ADR-14 search.py appears only when all four stages work (2026-12-05)
+- **Context.** ADR-10 planned `git mv search_wip.py search.py` as soon as Stage 0 passes. But the frozen
+  `tests/test_contract.py::test_result_shape` runs stages 0, 1, 2 **and** 3 the moment `search.py` exists, and
+  `pytest` must pass before every commit. A Stage-0-only `search.py` would break every teammate's test run.
+- **Decision.** Develop all stages in `search_wip.py` (Stage 0 committed first, Phase 3), and `git mv` it to
+  `search.py` once stages 0-3 all return contract-valid results. Checkpoint 1 and Checkpoint 2 become one push.
+  Engine unit tests import `engine.search_wip` until then, `engine.search` after.
+- **Consequences.** Teammates switch from the stub once, to a complete engine. Pushing and uploading `index.pkl`
+  stay with the human (ADR-10). Status: accepted.
+
+## ADR-15 Winner selection and tie-breaks (2026-12-05)
+- **Context.** Adjacent candidate speeds often give the same best score, and an empty or silent clip gives score 0
+  at every speed; the reported speed must still be deterministic and sensible.
+- **Decision.** Each candidate speed's best song is the one with the fullest offset bin (lower song id on ties).
+  Across speeds the winner maximises `(score, number of pairs of that song at that speed, −|speed − 1|)`:
+  more matched hashes means the speed fits better; failing that, prefer the speed closest to 1.0. So a clip with no
+  matches reports speed 1.0 whenever 1.0 was tried. `runner_up_score` = best score of any other song at any speed.
+- **Consequences.** Explainable in one sentence; no randomness. Status: accepted.

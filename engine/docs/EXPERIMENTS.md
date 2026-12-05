@@ -14,6 +14,17 @@ data used, numbers, conclusion. Numbers here feed `engine/README.md` and the sli
 
 ## Results
 
+### 2026-12-05: Stage 0 on the 4 development songs
+10 s excerpts at 30 s and 100 s of each song (8 clips), index of the 4 songs, `settings.py` defaults.
+
+| clip speed | correct | true score (min–median–max) | best other song | time per clip |
+| --- | --- | --- | --- | --- |
+| 1.00 | 8/8 | 11 – 29 – 193 | ≤ 5 | 0.01–0.02 s |
+| 1.05 | 0/8 (all "No match") | 1–4 | 1–4 | 0.01 s |
+
+Plain Shazam already fails at a 5% speed change: this is the motivating result for Stages 1-3. Two 1.0× clips
+score only 11 and 13 (quiet intros at 30 s), close to `MIN_SCORE = 10`: see Phase 7 tuning.
+
 ### 2026-12-05: Index build (4 development songs)
 **Data.** `data/songs/001-004.mp3` from the local `data/songs.csv` (17_18, 1PM, Ultimátum, The Mess I've Made),
 17 min of audio in total. Settings: `settings.py` defaults (`HASH_F_QUANT = 4`, `INDEX_FORMAT_VERSION = 1`).
