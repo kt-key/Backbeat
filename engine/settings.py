@@ -20,9 +20,10 @@ TARGET_T = 1.8            # target zone width, seconds
 TARGET_F = 4000           # target zone height, Hz (centred on the anchor's frequency)
 HIST_BIN_S = 0.5          # offset histogram bin width, seconds
 
-# ---- Decision thresholds (tuned in Phase 7 on holdout clips) ----------------------------
-MIN_SCORE = 10            # below this best-bin count the answer is "no match"
-MIN_CONFIDENCE = 0.0      # below this confidence the answer is "no match" (0 = disabled)
+# ---- Decision thresholds (ADR-18; provisional, from leave-one-out on 4 songs) ---------------
+# Retune with `python -m engine.tools.tune` when the 30-50 song list and B's holdout clips exist.
+MIN_SCORE = 10            # below this best-window count the answer is "no match"
+MIN_CONFIDENCE = 0.5      # below this confidence, (score - runner_up) / score, the answer is "no match"
 
 # ---- Hash quantisation (ADR-16, replaces ADR-11's linear 20 Hz cells) -----------------------
 # A clip whose speed falls between two grid speeds is up to 0.5% off the nearest grid speed, which moves

@@ -181,3 +181,16 @@ the status of an old one if it changes. Never delete entries.
   the reported speed, so the app's plot is valid. CONTRACT.md's one-line description of Stage 3 is now inaccurate:
   propose a `contract:` wording fix to the team (it is a frozen file). Slides must describe the fine search.
   Status: accepted.
+
+## ADR-18 Provisional decision thresholds: MIN_SCORE 10, MIN_CONFIDENCE 0.5 (2026-12-05)
+- **Context.** Holdout clips (songs deliberately not indexed) come from Person B later. Until then the only
+  stand-in is leave-one-out on the 4 development songs: query each song against an index of the other three.
+- **Decision.** `python -m engine.tools.tune` collects answers with both thresholds off, then applies every
+  (MIN_SCORE, MIN_CONFIDENCE) pair. Chosen: `MIN_SCORE = 10`, `MIN_CONFIDENCE = 0.5`. On 2 seeds × (160 known,
+  128 unknown clips): false matches ≤ 1%, known correct 0.96-0.97 (Stage 2) and 0.99-1.00 (Stage 3). A confidence
+  threshold is preferred to a higher MIN_SCORE because it is relative to the runner-up and should scale better with
+  index size; raising MIN_SCORE to 20 also removes false matches but costs 5-8% of Stage 2's correct answers.
+- **Consequences.** Provisional: a 3-song index has few distractors, so unknown queries have unusually low
+  runner-ups (inflated confidence) and unusually low best scores. Stage 3 reports a resampled re-match score but a
+  runner-up mostly from Stage 2's warps (lower scale), which also inflates its confidence. Retune on the 30-50 song
+  index with B's holdout clips (Phase 7 follow-up). Status: accepted, provisional.

@@ -3,11 +3,12 @@
 Read this first in every session; update it at the end. Design: `DESIGN.md`. Why: `DECISIONS.md`.
 
 ## Status
-**Current phase:** 0-6 committed locally; **real engine live** (`engine/search.py`, `USING_STUB = False`).
+**Current phase:** 0-7 committed locally; **real engine live** (`engine/search.py`, `USING_STUB = False`).
 `test_real_roundtrip` passes. **Not pushed**: pushing switches the whole team to the real engine, so it goes
 together with uploading `index.pkl` to Drive and the team message below; that is the human's call (ADR-10).
-**Next step:** Phase 7 hand-off: provisional MIN_SCORE / MIN_CONFIDENCE from leave-one-out on the 4 songs (final
-tuning needs B's holdout clips), `engine/README.md`, stage slide content.
+**Next step (blocked on the team):** push + upload `index.pkl` + team message (human); when the 30-50 song list
+and B's holdout clips exist: rebuild, rerun bench / `--unknown` / `engine.tools.tune`, retune thresholds (ADR-18),
+update README / SLIDES numbers from B's `results/summary.md`.
 Build the index with `python -m engine.build`; measure with `python -m engine.tools.bench`.
 
 ## Phases
@@ -34,7 +35,9 @@ Build the index with `python -m engine.build`; measure with `python -m engine.to
       + one re-match (ADR-17): 97% correct, speed error median 0.08%. `git mv search_wip.py search.py` (Checkpoints
       1 + 2 together, ADR-14); `python -m engine.build` (clean entry point). pytest: 52 passed, 2 skipped
       (B's CSVs).
-- [ ] **7. Hand-off (A7).** Tune MIN_SCORE / MIN_CONFIDENCE on holdout clips; `engine/README.md`; stage slide content.
+- [x] **7. Hand-off (A7), provisional.** `engine/tools/tune.py`; thresholds MIN_SCORE 10, MIN_CONFIDENCE 0.5 from
+      leave-one-out on 4 songs (ADR-18; final tuning needs B's holdout clips and the full song list).
+      `engine/README.md` (viva notes), `docs/SLIDES.md` (stage slides for Person C).
 
 ## Blockers and dependencies
 - The team's final song list (30–50 songs + 10 holdout) from Person B. Until then: the 4 development songs.
@@ -54,6 +57,9 @@ Build the index with `python -m engine.build`; measure with `python -m engine.to
 - For B (graphs, summary) and C (slides): Stage 2 gives the same *answers* as Stage 1 but **lower scores** (median 48
   vs 80) and is more accurate on speed; Stage 1's speed is only ±1% (frame-phase effect). Stage 3 median speed error
   0.08%. Stage 0 fails on any speed change ≥ ~2%.
+- For everyone: once `data/index.pkl` exists, the frozen `test_real_roundtrip` runs and decodes an mp3, so
+  **ffmpeg must be on PATH** for `pytest` to pass (restart VS Code after installing it).
+- For C: stage slide content is in `engine/docs/SLIDES.md`; viva-level explanation in `engine/README.md`.
 - Proposal (contract change, needs all three): skip `test_result_shape` when the real engine has no index.
 - Proposal (contract wording, needs all three): CONTRACT.md §2 says Stage 3 refines "from the slope of matched
   points"; it now uses a fine warp search (ADR-17). API and fields unchanged; slides must use the new wording.
@@ -71,3 +77,8 @@ Build the index with `python -m engine.build`; measure with `python -m engine.to
 - 2026-12-05: Phases 4-6. Real-song experiments (EXPERIMENTS "Real-song tuning") → ADR-16 (hash), ADR-7 amended
   (window), ADR-17 (Stage 3). Commits 51aad1e (hash + scoring), 79811b8 (stages 1-3 + bench), then go-live
   (search.py, engine/build.py). pytest 52 passed, 2 skipped; `test_real_roundtrip` passes.
+- 2026-12-05: go-live commit faf4553 (search.py, engine/build.py). Note: that commit was made after a pytest run in
+  a shell without ffmpeg on PATH, where the 3 `test_real_roundtrip` cases failed with FileNotFoundError; re-run
+  with ffmpeg on PATH on the same tree: 52 passed. Always run pytest with ffmpeg on PATH and check before committing.
+- 2026-12-05: Phase 7 (provisional). tune.py, ADR-18 thresholds (10 / 0.5), README, SLIDES. Final bench: correct
+  0.12 / 0.91 / 0.95 / 0.97 for stages 0-3; false matches on unknown songs 0 / 2 / 0 / 3%.

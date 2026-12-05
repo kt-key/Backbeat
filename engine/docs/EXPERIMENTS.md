@@ -14,6 +14,27 @@ data used, numbers, conclusion. Numbers here feed `engine/README.md` and the sli
 
 ## Results
 
+### 2026-12-05: Decision thresholds (Phase 7, provisional)
+`python -m engine.tools.tune --stages 2 3 --clips 5 --seed 1` and `--seed 2`: 160 known clips (4 songs × 8 speeds ×
+5) and 128 leave-one-out clips per stage. Cell = known correct / unknown false-match rate.
+
+| MIN_SCORE / MIN_CONFIDENCE | 0.0 | 0.4 | **0.5** | 0.6 |
+| --- | --- | --- | --- | --- |
+| Stage 2, 10 (seed 1 / 2) | 0.98/0.02, 0.99/0.02 | 0.98/0.01, 0.97/0.02 | **0.97/0.00, 0.96/0.00** | 0.94/0.00, 0.94/0.00 |
+| Stage 3, 10 (seed 1 / 2) | 0.99/0.02, 1.00/0.02 | 0.99/0.02, 1.00/0.02 | **0.99/0.01, 1.00/0.00** | 0.99/0.00, 1.00/0.00 |
+| Stage 2, 20 | 0.92/0.00, 0.92/0.00 | same | 0.92/0.00, 0.91/0.00 | 0.92/0.00, 0.91/0.00 |
+
+Chosen `MIN_SCORE = 10`, `MIN_CONFIDENCE = 0.5` (ADR-18). Final bench with these (seed 0, 96 known clips, 64 unknown):
+
+| stage | correct | speed err median / p90 | time median | false matches (unknown) |
+| --- | --- | --- | --- | --- |
+| 0 | 0.12 (1.00 at 1.0×) | 0 / 0 | 0.009 s | 0.00 |
+| 1 | 0.91 | 0.00% / 0.86% | 0.84 s | 0.02 |
+| 2 | 0.95 | 0.00% / 0.34% | 0.042 s | 0.00 |
+| 3 | 0.97 | 0.08% / 0.18% | 0.085 s | 0.03 |
+
+Retune on the full song list with holdout clips.
+
 ### 2026-12-05: Real-song tuning of hash, scoring and Stage 3 (Phases 4-6)
 **Data.** The 4 development songs (17 min). `python -m engine.tools.bench` (index built in memory, clips cut
 `length × speed` from a random start, then `change_speed`; correct = right song AND speed error < 1%), plus

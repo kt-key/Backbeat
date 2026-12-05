@@ -13,6 +13,7 @@ Person A's module. Implements the engine API in `CONTRACT.md` §2 and returns `e
 | `matching.py` | match query hashes against the index, offset-histogram scoring for all songs | no |
 | `search.py` | `recognise()`: stages 0-3, result assembly | `recognise` via `engine/__init__.py` |
 | `build.py` | `python -m engine.build`: builds `data/index.pkl` (clean entry point, see ADR-12) | — |
+| `tools/tune.py` | MIN_SCORE × MIN_CONFIDENCE table: known accuracy vs false matches on songs not in the index | — |
 | `tests/` | unit tests, synthetic audio only | — |
 | `tools/bench.py` | accuracy / speed error / time per stage on the real songs; leave-one-out false matches; `--set` knob overrides | — |
 
@@ -97,7 +98,7 @@ Across speeds: winner = (song, speed) maximising `(score, pairs of that song, �
 at speed s.
 
 Decision: `confidence = (score − runner_up) / score` (0 if score is 0). `song_id = None` when
-`score < MIN_SCORE` or `confidence < MIN_CONFIDENCE`.
+`score < MIN_SCORE` (10) or `confidence < MIN_CONFIDENCE` (0.5) — provisional values, ADR-18.
 
 ## 5. Stages [ADR-8]
 
