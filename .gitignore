@@ -1,0 +1,19 @@
+# audio and big files: share via the team Drive, never commit
+*.mp3
+*.wav
+*.m4a
+*.mp4
+*.flac
+*.ogg
+data/index.pkl
+*.pkl
+
+# python / tools
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+.streamlit/secrets.toml
