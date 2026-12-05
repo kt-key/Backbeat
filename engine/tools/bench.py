@@ -22,10 +22,7 @@ from common.songs import load_songs
 from engine import settings as S
 from engine.index import index_from_hashes, song_hashes
 
-try:                                    # the search module is renamed when it goes live (ADR-14)
-    from engine.search import recognise
-except ImportError:
-    from engine.search_wip import recognise
+from engine.search import recognise
 
 SWEEP_SPEEDS = [0.8, 0.873, 0.9, 1.0, 1.1, 1.133, 1.217, 1.25]
 

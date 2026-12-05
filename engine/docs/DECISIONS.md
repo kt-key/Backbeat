@@ -110,7 +110,9 @@ the status of an old one if it changes. Never delete entries.
   (`imap_unordered`) and the final table uses a stable sort by hash over songs in id order, so the pool and
   the serial build give byte-identical arrays (checked on the 4 development songs).
   `python -m engine.index` calls `engine.index.build_index` (not the `__main__` copy of the module), so the pickle
-  refers to `engine.index.Index` and loads in every other process.
+  refers to `engine.index.Index` and loads in every other process. Once `search.py` exists, `engine/__init__.py`
+  imports `engine.index`, and `python -m engine.index` triggers Python's runpy warning in every process (harmless);
+  the documented command is therefore `python -m engine.build` (`engine/build.py`, 3 lines).
 - **Consequences.** A partial index is possible but always visible: the warning, the summary line, and
   `index.indexed_song_ids`. If ffmpeg is not on PATH the build fails immediately rather than producing an empty
   index. Status: accepted.

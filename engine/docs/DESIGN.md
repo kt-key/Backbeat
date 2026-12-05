@@ -12,6 +12,7 @@ Person A's module. Implements the engine API in `CONTRACT.md` §2 and returns `e
 | `index.py` | `Index` class, `build_index`, `load_index`, `index_from_audio`, `lookup` | `build_index`, `load_index` via `engine/__init__.py` |
 | `matching.py` | match query hashes against the index, offset-histogram scoring for all songs | no |
 | `search.py` | `recognise()`: stages 0-3, result assembly | `recognise` via `engine/__init__.py` |
+| `build.py` | `python -m engine.build`: builds `data/index.pkl` (clean entry point, see ADR-12) | — |
 | `tests/` | unit tests, synthetic audio only | — |
 | `tools/bench.py` | accuracy / speed error / time per stage on the real songs; leave-one-out false matches; `--set` knob overrides | — |
 

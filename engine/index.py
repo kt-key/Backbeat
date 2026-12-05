@@ -1,6 +1,6 @@
 """Fingerprint index: every hash of every song, stored as sorted numpy arrays (ADR-3).
 
-    build_index()      songs.csv -> load + fingerprint every song -> data/index.pkl   (also `python -m engine.index`)
+    build_index()      songs.csv -> load + fingerprint every song -> data/index.pkl   (`python -m engine.build`)
     load_index()       data/index.pkl -> Index (checks the settings it was built with, ADR-4)
     index_from_audio() {song_id: audio} -> Index, the pure logic without file IO (ADR-6)
     lookup()           query hashes -> every (song, song frame, query frame) pair with an equal hash
@@ -163,7 +163,7 @@ def load_index(path=config.INDEX_PATH) -> Index:
     path = Path(path)
     if not path.exists():
         print(f"WARNING: no index at {path}; every query will be 'No match'. "
-              f"Build it with `python -m engine.index` or download index.pkl.")
+              f"Build it with `python -m engine.build` or download index.pkl.")
         return Index.empty()
     with open(path, "rb") as f:
         index = pickle.load(f)
@@ -175,14 +175,14 @@ def _check_settings(index, path):
     """Raise ValueError (mentioning 'rebuild') if the index does not match the current settings."""
     if getattr(index, "format_version", None) != S.INDEX_FORMAT_VERSION:
         raise ValueError(f"{path} has index format {getattr(index, 'format_version', None)}, "
-                         f"engine expects {S.INDEX_FORMAT_VERSION}: rebuild it (python -m engine.index).")
+                         f"engine expects {S.INDEX_FORMAT_VERSION}: rebuild it (python -m engine.build).")
     current = S.fingerprint_settings()
     differ = sorted(k for k in set(current) | set(index.settings)
                     if current.get(k) != index.settings.get(k))
     if differ:
         details = ", ".join(f"{k}: index {index.settings.get(k)} vs now {current.get(k)}" for k in differ)
         raise ValueError(f"{path} was built with different settings ({details}): "
-                         f"rebuild it (python -m engine.index).")
+                         f"rebuild it (python -m engine.build).")
 
 
 if __name__ == "__main__":

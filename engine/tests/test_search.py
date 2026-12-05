@@ -6,7 +6,7 @@ import config
 from common.audio import change_speed, excerpt
 from engine import settings as S
 from engine.index import Index
-from engine.search_wip import recognise
+from engine.search import recognise
 from engine.types import RecognitionResult
 
 
