@@ -1,0 +1,83 @@
+# ReelShazam engine
+
+Recognises a song in a short clip that may be sped up or slowed down (tempo and pitch together, as in Reels and
+Shorts), and reports how fast it plays. Built on the Shazam method (Wang, 2003) as implemented in abracadabra
+(MIT, Cameron MacLeod; `LICENSE-abracadabra.md`), with two bugs fixed and a speed search added in three stages.
+
+```
+python -m engine.build                 # fingerprint data/songs/*.mp3 listed in data/songs.csv -> data/index.pkl
+python -m engine.tools.bench           # accuracy, speed error and time per stage on the real songs
+python -m engine.tools.tune            # choose MIN_SCORE / MIN_CONFIDENCE (songs in vs. not in the index)
+pytest engine/tests                    # unit tests, synthetic audio only (no ffmpeg needed)
+```
+
+Other modules use only `from engine import build_index, load_index, recognise, RecognitionResult, USING_STUB`
+(CONTRACT.md). Design: `docs/DESIGN.md`. Every decision and the measurement behind it: `docs/DECISIONS.md`
+(ADR-n) and `docs/EXPERIMENTS.md`.
+
+## How it works
+
+**Fingerprint** (`fingerprint.py`). Audio at 22,050 Hz → spectrogram (0.2 s windows, a new column every 0.175 s,
+5 Hz per frequency bin) → *peaks*: points louder than everything in a 30 × 30 box around them, the strongest ones
+kept. A peak is an integer (frequency bin, frame). Each peak (the *anchor*) is paired with every peak in a zone
+0.05-1.85 s later and at most 2 kHz away (the *target*). A pair becomes one 64-bit number, the *hash*: the anchor's
+frequency, the ratio target / anchor frequency, and the time gap in frames. One song gives ~60-80 hashes per second.
+
+**Index** (`index.py`). Every hash of every song, with the song and the anchor's time, in three numpy arrays sorted
+by hash (~16 bytes per hash; 4 songs = 1.1 MB, loads in under 1 ms). Finding a clip's hashes is a binary search
+(`np.searchsorted`) for all of them at once, and every occurrence on both sides is kept.
+
+**Scoring** (`matching.py`). For each pair of equal hashes, `offset = song time − clip time`. If the clip really is
+that song, the true pairs all have the same offset (where the clip starts in the song); chance collisions are
+spread out. A song's score = the most of its pairs whose offsets fit in one 0.5 s window. Best score wins;
+`confidence = (score − best other song's score) / score`. "No match" when score < 10 or confidence < 0.5.
+
+## The four stages (`search.py`)
+
+| stage | idea | correct* | speed error (median) | time per 10 s clip |
+| --- | --- | --- | --- | --- |
+| 0 | plain Shazam: match the clip as it is | 100% at 1.0× and 1.01×, ~0% from 1.02× on | — | 9 ms |
+| 1 | for each of 56 speeds s (0.75-1.30): resample the clip back to normal speed, fingerprint, match | 91% | 0.00% (p90 0.86%) | 0.84 s |
+| 2 | fingerprint once; for each s move the peaks instead (frequency ÷ s, time × s) and re-hash | 95% | 0.00% (p90 0.34%) | 0.04 s |
+| 3 | stage 2, then a finer search (steps of 0.001) around the best speed, then one re-match at that speed | 97% | 0.08% (p90 0.18%) | 0.09 s |
+
+\* right song and speed within 1%, 96 clips of the 4 development songs at 8 speeds including off-grid 0.873,
+1.133 and 1.217 (`engine/docs/EXPERIMENTS.md`, 2026-12-05). Provisional until the 30-50 song index exists.
+
+- **Stage 0** fails on sped-up clips because both the hash frequencies and the time gaps change with speed: at
+  1.02× and 1.03× it recognised 0 of 12 clips (1.01× still works, thanks to the tolerant hash).
+- **Stage 1** is the obvious fix and the slow baseline: one FFT per candidate speed. It always found the song, but
+  its speed is sometimes one grid step off: resampling shifts how the clip's 0.175 s frames line up with the song's
+  frames, and that alignment changes the score more than a 1% speed error does.
+- **Stage 2** needs no new FFT, so it is ~20× faster; and because the clip's own frames are kept, it is also more
+  accurate on speed. It finds fewer hashes per match (lower scores) because a sped-up clip's spectrogram picks
+  partly different peaks.
+- **Stage 3** refines the speed between grid points, then re-matches by resampling at exactly that speed, which
+  keeps many more hashes and gives a higher score. The plan was to read the speed off the slope of the matched
+  points (Theil–Sen); measured, that slope is *less* precise than the 0.01 grid, because both time axes are in
+  0.175 s frames (ADR-17). The matched points still lie on a line whose slope is the reported speed.
+
+## What we fixed or changed from abracadabra
+
+1. **Bug fix 1, hash time gap** (ADR-2). abracadabra hashes `p2[1] - p2[1]`, always 0, so the hash ignores timing.
+   We use the real gap, in frames.
+2. **Bug fix 2, lost query times** (ADR-3). abracadabra's lookup keeps only the last query time per hash
+   (`h_dict[h] = t`). We pair every occurrence in the clip with every occurrence in the index.
+3. **Silence** (ADR-7). `maximum_filter(..., cval=0)` makes every pixel of digital silence a "peak"; we require > 0.
+4. **Negative offsets and bin edges** (ADR-7). abracadabra's histogram uses `int()` (rounds −0.3 to 0) and fixed
+   bins, which split a true cluster lying on a bin edge (we measured a clip losing half its score). Sliding window.
+5. **Speed-tolerant hash** (ADR-16, our main finding). A clip between two grid speeds is up to 0.5% off. Exact
+   frequency bins break: in real songs the median peak is at 5 kHz, where 0.5% is 25 Hz = 5 bins. But a speed
+   change multiplies *both* frequencies of a pair by the same factor, so the **ratio f2/f1 does not change at all**.
+   The hash stores the ratio finely (0.3% cells) and only the anchor frequency coarsely (2% cells on a log scale,
+   so the tolerance is the same at 200 Hz and 8 kHz). Stage 1 at 0.875× went from 6/16 to 16/16 clips correct.
+6. **Fast index** (ADR-3). Sorted numpy arrays instead of a dict of Python tuples (estimated ~150 MB for 50 songs):
+   ~14 MB for 50 songs, loads in milliseconds.
+
+## Known limits
+
+- Tuned on 4 songs. With 30-50 songs, songs that are not in the index will score higher by chance: rerun
+  `engine.tools.bench --unknown` and `engine.tools.tune`, and retune `MIN_SCORE` / `MIN_CONFIDENCE` (ADR-18).
+- A clip's score depends on how its frames line up with the song's (up to 8× between best and worst case). A
+  smaller hop would reduce that but makes the index 3-13× larger (EXPERIMENTS, "frame phase").
+- Reverb, noise and phone re-recordings are untested here; Person B's evaluation measures them.
