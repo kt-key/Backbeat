@@ -24,14 +24,18 @@ HIST_BIN_S = 0.5          # offset histogram bin width, seconds
 MIN_SCORE = 10            # below this best-bin count the answer is "no match"
 MIN_CONFIDENCE = 0.0      # below this confidence the answer is "no match" (0 = disabled)
 
-# ---- Hash quantisation (ADR-11) ------------------------------------------------------------
-# A clip whose speed falls between two grid speeds is up to 0.5% off; at 2 kHz that moves a peak by
-# 2 bins. Exact-bin hashes then fail at off-grid speeds such as 0.873 (also in Stage 1).
-HASH_F_QUANT = 4          # frequency bins per hash cell (4 bins = 20 Hz)
+# ---- Hash quantisation (ADR-16, replaces ADR-11's linear 20 Hz cells) -----------------------
+# A clip whose speed falls between two grid speeds is up to 0.5% off the nearest grid speed, which moves
+# every frequency by up to 0.5%: 1 Hz at 200 Hz but 40 Hz at 8 kHz (real songs: median peak 5 kHz).
+# So the anchor frequency goes into LOG cells (same tolerance at every frequency), and the target is stored
+# as the ratio f2 / f1, which a speed change does not alter at all.
+HASH_F1_STEP = 0.02       # anchor frequency cells are 2% wide (log scale)
+HASH_RATIO_STEP = 0.003   # target / anchor frequency ratio cells are 0.3% wide (log scale); 12 bits allow >= 0.003
 HASH_DT_QUANT = 1         # frames per hash cell for the anchor-target gap
 
-# ---- Stage 3 refinement ------------------------------------------------------------------
-REFINE_MIN_POINTS = 5     # need at least this many matched points to fit a line
+# ---- Stage 3 refinement (ADR-17) -----------------------------------------------------------
+REFINE_RANGE = 0.012      # search speeds within +-0.012 of the Stage 2 speed (a bit more than a grid step)...
+REFINE_STEP = 0.001       # ...in steps of 0.001 (25 cheap peak warps)
 
 # ---- Index -------------------------------------------------------------------------------
 INDEX_FORMAT_VERSION = 1  # bump when the Index layout changes
@@ -65,5 +69,5 @@ def fingerprint_settings() -> dict:
         "point_efficiency": POINT_EFFICIENCY,
         "target_dt": (TARGET_DT_MIN, TARGET_DT_MAX),
         "target_df_max": TARGET_DF_MAX,
-        "hash_quant": (HASH_F_QUANT, HASH_DT_QUANT),
+        "hash_quant": ("log f1 + log ratio", HASH_F1_STEP, HASH_RATIO_STEP, HASH_DT_QUANT),
     }

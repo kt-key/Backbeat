@@ -5,7 +5,7 @@ Differences from abracadabra:
   * Peaks are kept as INTEGER grid positions (freq_bin, frame) so Stage 2 can warp them and snap back
     to the same grid the songs were indexed on (ADR-1).
   * The hash uses the real anchor->target time gap. abracadabra hashed p2[1]-p2[1], which is always 0
-    (bug fix 1, ADR-2).
+    (bug fix 1, ADR-2). Frequencies are stored speed-tolerantly: log anchor cell + f2/f1 ratio (ADR-16).
   * Digital silence does not produce peaks (ADR-7), and the target-zone search is vectorised with numpy.
 """
 from typing import NamedTuple
@@ -73,15 +73,24 @@ def expand_ranges(lo: np.ndarray, hi: np.ndarray):
     return owner, position
 
 
+RATIO_OFFSET = 2048   # ratio cells are negative when the target is below the anchor; shift them to >= 0
+
+
 def pack_hash(f1: np.ndarray, f2: np.ndarray, dt: np.ndarray) -> np.ndarray:
-    """One int64 per (anchor frequency, target frequency, gap in frames).
-    Frequencies are put into cells of HASH_F_QUANT bins (20 Hz by default) so that a speed estimate that
-    is off by up to half a grid step (0.5%) still gives the same hash (ADR-11).
-    Cells < 4096 (12 bits each), gap < 256 (8 bits). Inputs may be floats (warped peaks)."""
-    f1 = np.floor(f1 / S.HASH_F_QUANT).astype(np.int64)
-    f2 = np.floor(f2 / S.HASH_F_QUANT).astype(np.int64)
-    dt = (dt // S.HASH_DT_QUANT).astype(np.int64)
-    return (f1 << 20) | (f2 << 8) | dt
+    """One int64 per (anchor frequency, target/anchor frequency ratio, gap in frames). ADR-16.
+    A speed estimate that is off by up to half a grid step (0.5%) must still give the same hash:
+      * anchor frequency: log cells HASH_F1_STEP (2%) wide, so a 0.5% error is a quarter of a cell at
+        ANY frequency (linear 20 Hz cells were too narrow above ~2 kHz, where most peaks of real songs are);
+      * f2 / f1: a speed change multiplies both frequencies by the same factor, so the ratio does not
+        depend on speed at all and can use much finer cells (HASH_RATIO_STEP, 0.3%).
+    Bits: anchor cell < 4096 (12), ratio cell + RATIO_OFFSET in [0, 4096) (12), gap < 256 (8).
+    Inputs are frequency bins and may be floats (warped peaks)."""
+    f1 = np.maximum(np.asarray(f1, dtype=np.float64), 1.0)     # bin 0 (DC) would give log(0)
+    f2 = np.maximum(np.asarray(f2, dtype=np.float64), 1.0)
+    anchor_cell = np.floor(np.log(f1) / np.log1p(S.HASH_F1_STEP)).astype(np.int64)
+    ratio_cell = np.floor(np.log(f2 / f1) / np.log1p(S.HASH_RATIO_STEP)).astype(np.int64) + RATIO_OFFSET
+    dt = (np.asarray(dt) // S.HASH_DT_QUANT).astype(np.int64)
+    return (anchor_cell << 20) | (ratio_cell << 8) | dt
 
 
 def hash_peaks(peaks: np.ndarray) -> Hashes:

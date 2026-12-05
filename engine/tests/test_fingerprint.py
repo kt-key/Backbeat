@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))       # for synth
 from common.audio import change_speed, excerpt  # noqa: E402
 from engine import settings as S  # noqa: E402
 from engine.fingerprint import (N_BINS, expand_ranges, fingerprint, hash_peaks,  # noqa: E402
-                                peaks_to_hz_s, warp_peaks)
+                                pack_hash, peaks_to_hz_s, warp_peaks)
 from synth import synth_song  # noqa: E402
 
 
@@ -73,3 +73,18 @@ def test_peaks_to_hz_s():
     out = peaks_to_hz_s(np.array([[100, 10]]))
     assert np.allclose(out, [[100 * S.HZ_PER_BIN, 10 * S.S_PER_FRAME]])
     assert peaks_to_hz_s(np.zeros((0, 2), np.int64)).shape == (0, 2)
+
+
+def test_hash_ratio_is_speed_invariant_and_anchor_tolerant():
+    """ADR-16: scaling both frequencies keeps the ratio cell; a 0.3% error mostly keeps the anchor cell,
+    at low AND high frequencies."""
+    rng = np.random.default_rng(0)
+    for lo, hi in ((40, 400), (800, 2000)):           # bins: 200-2000 Hz and 4-10 kHz
+        f1 = rng.uniform(lo, hi, 2000)
+        f2 = f1 + rng.uniform(-400, 400, 2000)
+        f2 = np.clip(f2, 1, N_BINS - 1)
+        dt = np.full(2000, 5)
+        h, h_scaled = pack_hash(f1, f2, dt), pack_hash(f1 * 1.003, f2 * 1.003, dt)
+        assert np.mean(((h >> 8) & 0xFFF) == ((h_scaled >> 8) & 0xFFF)) > 0.99    # ratio cell
+        assert np.mean(h == h_scaled) > 0.8                                          # whole hash
+    assert np.all(pack_hash(np.array([0.0, N_BINS - 1]), np.array([400.0, N_BINS - 401]), np.array([1, 10])) >= 0)

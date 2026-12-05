@@ -5,28 +5,33 @@ from common.audio import excerpt
 from engine import settings as S
 from engine.fingerprint import fingerprint
 from engine.index import Index, Pairs
-from engine.matching import (best_other_score, best_song, histogram_scores, inlier_mask, match_hashes,
-                             offset_bins)
+from engine.matching import (best_other_score, best_song, inlier_mask, match_hashes, pair_offsets,
+                             window_scores)
 
 
 def frames(seconds):
     return np.asarray(seconds) / S.S_PER_FRAME
 
 
-def test_offset_bins_use_floor_for_negative_offsets():
-    """abracadabra's int() would put -0.3 s and +0.3 s in the same bin 0."""
+def test_pair_offsets_in_seconds():
     pairs = Pairs(np.array([1, 1]), frames([0.0, 0.3]), frames([0.3, 0.0]), np.array([0, 1]))
-    assert offset_bins(pairs).tolist() == [-1, 0]
+    assert np.allclose(pair_offsets(pairs), [-0.3, 0.3])
 
 
-def test_histogram_scores_takes_fullest_bin_per_song():
-    songs = np.array([1, 1, 1, 2, 2, 1, 2])
-    bins = np.array([5, 5, 7, 3, 3, 7, 9])
-    s, scores, best = histogram_scores(songs, bins)
+def test_window_scores_best_window_per_song():
+    songs = np.array([1, 1, 1, 1, 2, 2, 2])
+    offsets = np.array([5.0, 5.2, 5.4, 9.0, 3.0, 3.1, 8.0])
+    s, scores, starts = window_scores(songs, offsets, 0.5)
     assert s.tolist() == [1, 2]
-    assert scores.tolist() == [2, 2]
-    assert best.tolist() == [5, 3]          # song 1: bins 5 and 7 tie at 2 -> lowest bin
-    assert [a.tolist() for a in histogram_scores(np.zeros(0, int), np.zeros(0, int))] == [[], [], []]
+    assert scores.tolist() == [3, 2]
+    assert np.allclose(starts, [5.0, 3.0])
+    assert [len(a) for a in window_scores(np.zeros(0, int), np.zeros(0), 0.5)] == [0, 0, 0]
+
+
+def test_window_does_not_split_at_bin_edges():
+    """Matches at 29.9 s and 30.1 s are one cluster. Fixed 0.5 s bins split them 2 + 2 (the old bug)."""
+    s, scores, _ = window_scores(np.array([1, 1, 1, 1]), np.array([29.9, 29.95, 30.05, 30.1]), 0.5)
+    assert scores.tolist() == [4]
 
 
 def test_true_offset_beats_more_scattered_pairs():
@@ -46,6 +51,7 @@ def test_excerpt_scores_far_above_other_songs(synth_songs, synth_index):
     song, score = best_song(m)
     assert song == 3
     assert score > 5 * max(best_other_score(m, 3), 1)
+    assert inlier_mask(m, 3).sum() == score
 
 
 def test_nothing_matched():
