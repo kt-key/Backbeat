@@ -22,7 +22,7 @@ audio ──spectrogram──► Sxx ──find_peaks──► peaks (bin, frame
                                               │                                         │
                                   Stage 2: warp_peaks(s)                      lookup in Index (sorted arrays)
                                                                                         │
-                                       pairs (song_id, song_t, query_t, anchor_idx, target_idx)
+                         pairs (song_id, song_frame, query_frame, query_idx → anchor_idx, target_idx)
                                                                                         │
                                   offset histogram per song ──► best song, runner-up, winning pairs ──► RecognitionResult
 ```
@@ -46,9 +46,9 @@ frequency × s. Converting a clip peak to the song's scale: `bin → bin / s`, `
 Every stage must still match it, so a hash must survive a 0.5% frequency/time error. Exact 5 Hz bins do not (a 2 kHz
 peak moves 2 bins); 20 Hz cells do.
 
-## 3. Index [ADR-3, ADR-4, ADR-5]
+## 3. Index [ADR-3, ADR-4, ADR-5, ADR-12, ADR-13]
 
-`Index` (module-level class in `index.py`, picklable):
+`Index` (module-level class in `index.py`, picklable; `Index.empty()` has no rows):
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -57,18 +57,30 @@ peak moves 2 bins); 20 Hz cells do.
 | `song_ids` | int32[N] | song of that hash |
 | `indexed_song_ids` | list[int] | songs actually fingerprinted (missing files are skipped with a warning) |
 | `settings` | dict | `settings.fingerprint_settings()` at build time |
+| `format_version` | int | `settings.INDEX_FORMAT_VERSION` at build time (layout of this class) |
 
-`lookup(index, query_hashes)` uses one `np.searchsorted` call for left and right edges, then expands the ranges so
-**every** query occurrence of a hash is paired with **every** index occurrence (bug fix 2).
+Rows with equal hashes stay in song-id order, then song-frame order (stable sort), so builds are reproducible.
+
+`lookup(index, query_hashes, query_frames) -> Pairs(song_ids, song_frames, query_frames, query_idx)`: two vectorised
+`np.searchsorted` calls (left and right edges for all query hashes at once), then `expand_ranges`, so **every**
+query occurrence of a hash is paired with **every** index occurrence (bug fix 2). `query_idx` is the position in
+`query_hashes`, so the matcher can reach the query peaks via `Hashes.anchor_idx` / `target_idx`. No scoring here.
+
+`index_from_audio({song_id: audio})`: the pure logic (fingerprint each song, concatenate, sort); no file IO,
+used by the tests with synthetic audio. `index_from_hashes({song_id: (hashes, frames)})` is the shared second half.
 
 `load_index(path)`:
-- file exists: unpickle, check `settings == fingerprint_settings()`, raise `ValueError("rebuild index")` on mismatch;
+- file exists: unpickle, check `format_version` and `settings == fingerprint_settings()`; on mismatch raise
+  `ValueError` whose message contains "rebuild" and lists each differing setting (index value vs current value);
 - file missing: return an **empty** `Index` and print a warning. Every query then returns "No match". This keeps
   `tests/test_contract.py::test_result_shape` green for teammates who have not downloaded `index.pkl`.
 
 `build_index(songs_csv, out_path)`: reads songs via `common.songs.load_songs(songs_csv)`, resolves `filename` against
-`config.SONGS_DIR` (absolute paths allowed for development), fingerprints songs in a `multiprocessing.Pool`
-(`BUILD_WORKERS`), calls `index_from_audio` logic, pickles. Also `python -m engine.index`.
+`config.SONGS_DIR` (an absolute filename overrides it). Missing file → `WARNING`, song skipped; decoding errors stop
+the build (ADR-12). Loads + fingerprints in a `multiprocessing.Pool` of `min(BUILD_WORKERS or CPUs, songs)` workers
+(1 = serial, no pool), prints one line per song and a summary (indexed, skipped, hashes, time), pickles, creating
+the parent directory. Also `python -m engine.index`. Numbers for the 4 development songs: EXPERIMENTS 2026-12-05
+(69k hashes, 1.1 MB, 5 s build, < 1 ms load).
 
 ## 4. Matching and scoring [ADR-7]
 

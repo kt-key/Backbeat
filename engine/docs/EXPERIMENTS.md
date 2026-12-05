@@ -4,7 +4,8 @@ Newest first. Each entry: date, what was measured, settings (anything differing 
 data used, numbers, conclusion. Numbers here feed `engine/README.md` and the slides.
 
 ## Planned
-- Index build: time and file size for the full song list.
+- Index build: time and file size for the full song list (done for the 4 development songs, 2026-12-05;
+  repeat when the team's 30–50 songs arrive).
 - Stage 1 vs Stage 2 agreement (same song and same speed) on 10 s excerpts at grid and off-grid speeds
   (0.873, 1.133, 1.217). Target ≥ 95% agreement. If lower, try HASH_F_QUANT = 2, HASH_DT_QUANT = 2, smaller hop.
 - Timing per stage for a 10 s clip with the full index. Target: Stage 2/3 < 2 s.
@@ -12,6 +13,34 @@ data used, numbers, conclusion. Numbers here feed `engine/README.md` and the sli
 - MIN_SCORE / MIN_CONFIDENCE sweep on holdout clips (song_id −1): false-match rate vs accuracy.
 
 ## Results
+
+### 2026-12-05: Index build (4 development songs)
+**Data.** `data/songs/001-004.mp3` from the local `data/songs.csv` (17_18, 1PM, Ultimátum, The Mess I've Made),
+17 min of audio in total. Settings: `settings.py` defaults (`HASH_F_QUANT = 4`, `INDEX_FORMAT_VERSION = 1`).
+Machine: 16-CPU Windows laptop, Python 3.11, ffmpeg 9.1.
+
+| quantity | value |
+| --- | --- |
+| songs indexed / skipped | 4 / 0 |
+| hashes | 69,476 (song 1: 21,893 in 348 s; 2: 22,092 in 286 s; 3: 11,603 in 193 s; 4: 13,888 in 206 s) |
+| hash density | 60–77 hashes per second of audio |
+| build time | 4.9 s with the pool (4 workers = one per song), 5.4 s serial (`BUILD_WORKERS = 1`); same arrays |
+| `index.pkl` size | 1.11 MB (≈ 16 bytes per hash: int64 + int32 + int32) |
+| `load_index` in a fresh process | 0.9 ms (the `engine.index` import itself, scipy + pydub, takes 1.7 s) |
+| distinct hashes | 55,362; most repeated hash occurs 20×; 34% of rows share their hash with another row |
+| `lookup` time, 10 s query (~500–800 hashes) | 0.3–0.7 ms |
+
+**Lookup sanity check** (10 s excerpt from the middle of each song; share of returned pairs that belong to the
+right song, before any scoring): speed 1.0 → 0.71–0.89; speed 1.25 with Stage-2 warping back → 0.67–0.90.
+The rest are collisions with other songs; Phase 3's offset histogram separates them (only true pairs line up).
+
+**Projection for 50 songs** (≈ 4.5 min each, ~67 hashes/s): ≈ 0.9 M hashes, ≈ 14 MB file, build ≈ 15–30 s with the
+pool. Collisions grow with the index; the score margin over the best other song must be re-checked on the full
+song list (ADR-11 follow-up, Phase 5).
+
+**Notes.** With 4 songs the pool barely helps (most time is per-song decoding + spawn overhead); it pays off with
+more songs than CPUs. `load_audio` failed in a VS Code terminal opened before ffmpeg was installed: pydub warns
+"Couldn't find ffmpeg" and the build stops with `FileNotFoundError`. Fix: restart VS Code / open a new terminal.
 
 ### 2026-12-05: Stage 2 feasibility and hash tolerance (synthetic audio)
 **Data.** `engine/tests/synth.py` songs (seeded random 0.3 s notes of 3 sine tones, 150–5000 Hz). Excerpts cut at

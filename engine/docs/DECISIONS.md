@@ -95,3 +95,30 @@ the status of an old one if it changes. Never delete entries.
 - **Consequences.** One hash design serves Stages 0-3. Fewer distinct hashes means more random collisions; recheck
   the margin on the real 50-song index (Phase 2/5). 8 is the fallback if real music needs more tolerance.
   Status: accepted, to be re-confirmed on real audio.
+
+## ADR-12 Index building: missing songs skipped, everything else fails loudly (2026-12-05)
+- **Context.** `songs.csv` (Person B) will list 30–50 songs whose audio is shared via Drive; a teammate may not
+  have every file. A corrupt or undecodable file, or ffmpeg missing from PATH, is a different kind of problem.
+- **Decision.** In `build_index`, a song whose file does not exist is skipped with a printed `WARNING` and left out
+  of `indexed_song_ids`; the build continues. Any error while decoding or fingerprinting an existing file stops the
+  build with the original exception. The pool uses `min(BUILD_WORKERS or CPUs, number of songs)` workers;
+  `BUILD_WORKERS = 1` (or one song) runs serially with no pool. Results are collected in any order
+  (`imap_unordered`) and the final table uses a stable sort by hash over songs in id order, so the pool and
+  the serial build give byte-identical arrays (checked on the 4 development songs).
+  `python -m engine.index` calls `engine.index.build_index` (not the `__main__` copy of the module), so the pickle
+  refers to `engine.index.Index` and loads in every other process.
+- **Consequences.** A partial index is possible but always visible: the warning, the summary line, and
+  `index.indexed_song_ids`. If ffmpeg is not on PATH the build fails immediately rather than producing an empty
+  index. Status: accepted.
+
+## ADR-13 lookup() returns pairs with query_idx; scoring stays in matching.py (2026-12-05)
+- **Context.** Phase 3 must report `matched_query_peaks` (which clip peaks took part in the winning matches) and
+  convert Stage 2's warped frames back to the clip's own axis. A pair therefore has to be traceable to the query
+  hash, and through `Hashes.anchor_idx` / `target_idx` to the query peaks.
+- **Decision.** `lookup(index, query_hashes, query_frames) -> Pairs(song_ids, song_frames, query_frames,
+  query_idx)`, one entry per (query occurrence, index occurrence) with equal hash. `query_idx` is the position in
+  `query_hashes`. `query_frames` keeps the caller's dtype (float for warped Stage 2 peaks). Edges come from two
+  vectorised `np.searchsorted` calls (`side="left"` and `side="right"`, all query hashes at once), then
+  `expand_ranges`. No scoring and no unit conversion in `index.py`.
+- **Consequences.** `matching.py` gets everything it needs from one call. Measured 0.3–0.7 ms per 10 s query on
+  the 4-song index (EXPERIMENTS 2026-12-05). Status: accepted.
