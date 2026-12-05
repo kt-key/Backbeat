@@ -4,13 +4,38 @@ Goal: a labelled test set, an evaluation runner that produces `results/results.c
 for the slides. Work against the stub engine until Person A's Checkpoint 1; your code must not change
 when the real engine arrives.
 
+## Status
+
+| Task | Code | Still to do |
+| --- | --- | --- |
+| B1 Songs | - | team: final `data/songs.csv` and `data/holdout.csv`, audio on Drive |
+| B2 Synthetic clips | done (`data/make_queries.py`) | 5-song check on real songs, full run, commit `data/queries.csv` |
+| B3 Real clips | done (`data/add_reels.py`, `data/reels.csv`) | team: collect and label clips |
+| B4 Evaluation runner | done (`eval/run_eval.py`) | run with the real engine, commit `results/results.csv` |
+| B5 Graphs | done (`eval/plots.py`) | run on real results, check titles, commit figures + `results/summary.md` |
+
+Order once the real engine and songs exist (all from the repo root):
+
+```bash
+python -m data.make_queries --songs 5        # quick check: listen to a few clips in data/queries/
+python -m data.make_queries                  # full set
+python -m data.add_reels                     # after filling data/reels.csv
+python -m eval.run_eval --stages 0 2 3       # everything
+python -m eval.run_eval --stages 1 --limit 300   # stage 1 is slow: fixed subset
+python -m eval.plots                         # figures + summary.md
+```
+
+Never commit `results.csv` / figures made by the stub, or anything in `results/stub_preview/`.
+
 ## Files to create
 
 | File | Contents |
 | --- | --- |
 | `data/songs.csv` | the agreed song list (replace the 3 example rows) |
 | `data/make_queries.py` | generates synthetic clips + appends rows to `data/queries.csv` |
+| `data/holdout.csv` | the 10 never-indexed songs, same columns as songs.csv (audio in `data/songs/`, e.g. `h01.mp3`) |
 | `data/add_reels.py` | registers hand-labelled real clips from `data/reels/` into `data/queries.csv` |
+| `data/reels.csv` | labels for the real clips: `filename, song_id, approx_speed, source, notes` (committed; audio is not) |
 | `eval/__init__.py` | empty |
 | `eval/run_eval.py` | runs `recognise` over queries x stages, writes `results/results.csv` |
 | `eval/plots.py` | reads results.csv, writes PNGs to `results/figures/` |
@@ -34,11 +59,21 @@ when the real engine arrives.
   - **Holdout:** holdout songs at random speeds, song_id = -1.
 - Excerpt length is measured AFTER the speed change: cut `length_s * speed` seconds, then change speed.
 - Start small (5 songs) to test, then generate the full set. Expect roughly 1,500-2,000 clips.
+- **As built:** `--songs N` limits to the first N indexed and holdout songs. 2 excerpts per song (one per
+  half), reused by every recipe; 48 clips per indexed song, 10 per holdout song (2 excerpts x 5 random
+  speeds). One random generator per song, so `--songs 5` gives the same clips as the full run.
+  The 10 s length point is not generated twice: it is the clean 1.25x clip of the speed sweep.
+  Noise is white Gaussian noise; no MP3 compression is applied yet (both open decisions).
+  `query_id` is readable and stable, e.g. `s003-noise-e1-snr10`, `h002-holdout-e2-x1.168`.
+  Re-running replaces synthetic rows and keeps reel/phone rows.
 
 ### B3. Real clips (~1-2 h, shared with the whole team)
 - 10-30 real Reels / Shorts / "slowed + reverb" uploads using indexed songs, cut to ~10 s,
   saved in `data/reels/`, plus ~10 phone-speaker re-recordings.
 - `python -m data.add_reels` adds them (source = reel/phone, speed_known = 0, approximate speed).
+- **As built:** labels go in `data/reels.csv` (instructions at the top of `data/add_reels.py`). All labels
+  are checked before anything is written; `query_id` = `<source>-<file name>`, so ids stay stable.
+  Re-running replaces reel/phone rows and keeps synthetic rows.
 
 ### B4. Evaluation runner — `python -m eval.run_eval --stages 0 1 2 3` (~1.5 h)
 - Load the index once; `multiprocessing.Pool` over queries; one results row per (query, stage).
@@ -46,6 +81,10 @@ when the real engine arrives.
 - **Resumable:** skip (query_id, stage) pairs already in results.csv, so the overnight run can restart.
 - Options: `--limit N`, `--source synthetic|reel|phone`, `--stages`.
 - Stage 1 is slow by design; run it on a subset (`--limit`) if the overnight run is short of time.
+- **As built:** "done" means a row from the SAME engine, so the first real run redoes all stub rows.
+  `--limit` takes a fixed shuffled subset (a larger limit contains a smaller one). Extra options:
+  `--workers N` (1 = no pool, for debugging; each worker loads the index once), `--fresh` (delete
+  results.csv first; use after every engine change). A clip that fails is reported and retried next run.
 
 ### B5. Graphs — `python -m eval.plots` (~1.5-2 h, Day 2)
 Only rows with `engine == "real"`. Save PNG at 200 dpi, large fonts, one message per graph.
@@ -56,3 +95,9 @@ Only rows with `engine == "real"`. Save PNG at 200 dpi, large fonts, one message
 5. Real Reels: accuracy per stage, with counts.
 6. False matches on holdout clips per stage.
 Also write `results/summary.md` with the key numbers for the slides.
+- **As built:** graph 1 is two panels (accuracy | median time, log scale) instead of bars + line on one
+  plot, because a second y-axis is easy to misread; it compares the same clips for every stage.
+  Graph 3 starts each panel with its clean reference bar. One fixed colour per stage in every graph
+  (colour-blind checked), every bar/line labelled. `--stub-preview` draws from the FAKE stub rows into
+  `results/stub_preview/`, stamped "STUB - FAKE RESULTS", for layout checks only.
+  Titles state the expected message: check each against the real numbers before the slides.
