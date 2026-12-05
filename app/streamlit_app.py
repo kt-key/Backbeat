@@ -20,6 +20,7 @@ from common.songs import get_song
 from engine import USING_STUB, load_index, recognise
 
 UPLOAD_TYPES = ["mp3", "wav", "m4a", "mp4"]
+MIN_CLIP_S = 1.0   # shorter clips have too few fingerprint peaks to match (and break the spectrogram)
 
 
 # ---------------------------------------------------------------------------
@@ -173,8 +174,9 @@ except Exception as e:   # bad / unsupported file: show the reason, don't crash 
     st.error(f"Could not read this file: {e}")
     st.stop()
 
-if len(audio) == 0:
-    st.error("The clip is empty.")
+if duration_s(audio) < MIN_CLIP_S:
+    st.error(f"The clip is too short ({duration_s(audio):.2f} s). "
+             f"Use at least {MIN_CLIP_S:.0f} s of audio; about 10 s works best.")
     st.stop()
 
 st.audio(source)
