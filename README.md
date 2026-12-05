@@ -7,7 +7,8 @@ Built on the Shazam-style fingerprinting method as implemented in
 ## Setup
 
 ```bash
-git clone <repo-url> && cd reelshazam
+git clone https://github.com/ujjwal-dev23/btp-1-definitive-edition.git
+cd btp-1-definitive-edition
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
