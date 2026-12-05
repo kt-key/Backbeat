@@ -8,8 +8,8 @@ the result, so all stages report the same way.
     stage 1: for each speed s, resample the clip back to the song's speed (change_speed(clip, 1/s)) and
              fingerprint it again
     stage 2: fingerprint the clip once; for each speed s, warp the peaks (bin / s, frame * s) and re-hash
-    stage 3: stage 2, then fit a line through the winner's matched points; its slope is the speed.
-             Re-match once at that speed with the stage 1 method.
+    stage 3: stage 2, then a finer warp search (0.001 steps) around the winning speed, then re-match
+             once at that speed with the stage 1 method (ADR-17)
 
 recognise() never starts processes and never prints (ADR-6).
 """
@@ -18,8 +18,11 @@ from typing import NamedTuple
 
 import numpy as np
 
+import config
+from common.audio import change_speed
+
 from . import settings as S
-from .fingerprint import find_peaks, hash_peaks, peaks_to_hz_s, spectrogram
+from .fingerprint import find_peaks, hash_peaks, peaks_to_hz_s, spectrogram, warp_peaks
 from .matching import (Match, best_other_score, best_song, inlier_mask, match_hashes,
                        song_pair_count)
 from .types import RecognitionResult
@@ -57,6 +60,77 @@ def stage0_candidates(audio, index):
     """Plain Shazam: the clip is assumed to play at speed 1.0."""
     peaks, hz_s = clip_peaks(audio)
     return [make_candidate(index, peaks, np.arange(len(peaks)), hz_s, 1.0)]
+
+
+# ---- Stage 1 ---------------------------------------------------------------------------------
+
+def resampled_candidate(audio, index, speed):
+    """Undo speed s by resampling: change_speed(clip, 1/s) plays the clip at the song's own speed, then
+    fingerprint it again. Its peaks are on the song's scale; in the clip's axes they are Hz * s and t / s."""
+    song_scale = change_speed(audio, 1.0 / speed)
+    peaks = find_peaks(spectrogram(song_scale))
+    hz_s = peaks_to_hz_s(peaks) * np.array([speed, 1.0 / speed])
+    return make_candidate(index, peaks, np.arange(len(peaks)), hz_s, speed)
+
+
+def stage1_candidates(audio, index, speeds):
+    """Brute force: one resample + fingerprint per candidate speed (the slow baseline)."""
+    return [resampled_candidate(audio, index, s) for s in speeds]
+
+
+# ---- Stage 2 ---------------------------------------------------------------------------------
+
+def stage2_candidates(audio, index, speeds):
+    """Fingerprint the clip once; for each speed s move its peaks to the song's scale (bin / s, frame * s,
+    kept as floats) and re-hash. No new FFT per speed, so this is much faster than Stage 1 (ADR-8)."""
+    peaks, hz_s = clip_peaks(audio)
+    candidates = []
+    for s in speeds:
+        warped, kept = warp_peaks(peaks, s)           # kept[i] = row of the clip peak that warped[i] came from
+        candidates.append(make_candidate(index, warped, kept, hz_s, s))
+    return candidates
+
+
+# ---- Stage 3 ---------------------------------------------------------------------------------
+
+def song_strength(c: Candidate, song_id):
+    """(score of song_id at this speed, its pairs at any offset): how well this speed fits that song."""
+    where = np.nonzero(c.match.song_ids == song_id)[0]
+    score = int(c.match.scores[where[0]]) if len(where) else 0
+    return score, song_pair_count(c.match, song_id)
+
+
+def fine_speed(audio, index, stage2_winner: Candidate):
+    """Search finer speeds around the Stage 2 winner: warp the clip's peaks at s2 +- REFINE_RANGE in steps
+    of REFINE_STEP and keep the speed where the Stage 2 song matches best. Warping is cheap (no FFT), so
+    25 extra speeds cost ~15 ms. Returns that candidate (ADR-17)."""
+    peaks, hz_s = clip_peaks(audio)
+    n = int(round(S.REFINE_RANGE / S.REFINE_STEP))
+    best = stage2_winner
+    for i in range(-n, n + 1):
+        s = round(stage2_winner.speed + i * S.REFINE_STEP, 6)
+        if i == 0 or s <= 0:
+            continue
+        warped, kept = warp_peaks(peaks, s)
+        c = make_candidate(index, warped, kept, hz_s, s)
+        if song_strength(c, stage2_winner.song_id) > song_strength(best, stage2_winner.song_id):
+            best = c
+    return best
+
+
+def refine(audio, index, stage2_winner: Candidate):
+    """Stage 3: a finer speed (fine_speed), then ONE re-match at exactly that speed with the Stage 1
+    method (resampling), which keeps far more hashes than warping and so gives a higher score.
+    Returns the stronger of the two matches at the refined speed for the Stage 2 song, or None when
+    Stage 2 found nothing to refine (ADR-8, ADR-17)."""
+    song = stage2_winner.song_id
+    if song is None:
+        return None
+    fine = fine_speed(audio, index, stage2_winner)
+    rematch = resampled_candidate(audio, index, fine.speed)
+    if rematch.song_id == song and rematch.score >= song_strength(fine, song)[0]:
+        return rematch
+    return fine if fine.song_id == song else None
 
 
 # ---- Choosing the winner and filling the result ----------------------------------------------
@@ -122,9 +196,22 @@ def recognise(audio, index, stage: int = 3, speeds=None) -> RecognitionResult:
     """Identify the song in `audio` (mono float32 at config.SAMPLE_RATE) and its playback speed."""
     t0 = time.perf_counter()
     audio = np.asarray(audio, dtype=np.float32)
-    if stage != 0:
-        raise NotImplementedError(f"stage {stage} not implemented yet")
-    candidates = stage0_candidates(audio, index)
+    speeds = [float(s) for s in (config.SPEED_GRID if speeds is None else speeds)]
+    if stage == 0:
+        candidates = stage0_candidates(audio, index)
+    elif stage == 1:
+        candidates = stage1_candidates(audio, index, speeds)
+    elif stage in (2, 3):
+        candidates = stage2_candidates(audio, index, speeds)
+    else:
+        raise ValueError(f"stage must be 0, 1, 2 or 3, not {stage!r}")
     winner = pick_winner(candidates)
-    return build_result(winner, winner.score, runner_up(candidates, winner.song_id), stage,
-                        len(candidates), speed_curve(candidates), t0)
+    runner = runner_up(candidates, winner.song_id)
+
+    if stage == 3:
+        refined = refine(audio, index, winner)
+        if refined is not None:                 # report the refined speed and its score
+            runner = max(runner, best_other_score(refined.match, refined.song_id))
+            winner = refined
+    # n_candidates and speed_scores describe the grid search (Stage 3: the Stage 2 curve)
+    return build_result(winner, winner.score, runner, stage, len(candidates), speed_curve(candidates), t0)

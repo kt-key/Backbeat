@@ -60,7 +60,11 @@ the status of an old one if it changes. Never delete entries.
 - **Decision.** `bin = floor(offset / HIST_BIN_S)`; count `(song_id, bin)` pairs with `np.unique`.
   Peaks also require `Sxx > 0`: abracadabra's `maximum_filter(..., cval=0)` marks every zero pixel of digital
   silence as a peak.
-- **Consequences.** Correct, vectorised scoring; the runner-up comes free. Status: accepted.
+- **Consequences.** Correct, vectorised scoring; the runner-up comes free. Status: accepted, **amended 2026-12-05**:
+  fixed bins (even with floor) split a cluster whose offset lies near a bin edge. A clip cut at exactly 30.0 s had
+  its true matches split 52 / 48 over two bins, and a repeat of the chorus 6 s earlier won the bin. Now a song's
+  score is the largest number of its pairs whose offsets fit in one window of `HIST_BIN_S` seconds (sorted offsets
+  + `np.searchsorted`; `matching.window_scores`). Same idea, no edges.
 
 ## ADR-8 Stage design
 - **Context.** CONTRACT.md fixes the meaning of stages 0-3 and `test_result_shape` requires
@@ -68,7 +72,7 @@ the status of an old one if it changes. Never delete entries.
 - **Decision.** As in `DESIGN.md` §5. Stage 3 = Stage 2 + Theil–Sen slope of inlier pairs + one audio re-match;
   falls back to the Stage 2 answer if the re-match loses the song. `n_candidates` stays `len(speeds)` in Stage 3.
 - **Consequences.** If Theil–Sen proves noisy at 0.175 s frames, the fallback is a fine warp search (step 0.001)
-  around the Stage 2 speed. Status: accepted, to be confirmed by experiment.
+  around the Stage 2 speed. Status: **amended by ADR-17** (Theil–Sen measured too noisy; the fallback is used).
 
 ## ADR-9 Output semantics beyond the contract
 - **Context.** B and C build displays and CSV rows from results; ambiguous cases (no match, empty clips, which peaks)
@@ -94,7 +98,7 @@ the status of an old one if it changes. Never delete entries.
 - **Decision.** `HASH_F_QUANT = 4` (20 Hz cells), linear. Warped peaks stay floats until hashing (ADR-1).
 - **Consequences.** One hash design serves Stages 0-3. Fewer distinct hashes means more random collisions; recheck
   the margin on the real 50-song index (Phase 2/5). 8 is the fallback if real music needs more tolerance.
-  Status: accepted, to be re-confirmed on real audio.
+  Status: **superseded by ADR-16** (2026-12-05): on real songs, linear 20 Hz cells were not tolerant enough.
 
 ## ADR-12 Index building: missing songs skipped, everything else fails loudly (2026-12-05)
 - **Context.** `songs.csv` (Person B) will list 30–50 songs whose audio is shared via Drive; a teammate may not
@@ -141,3 +145,37 @@ the status of an old one if it changes. Never delete entries.
   more matched hashes means the speed fits better; failing that, prefer the speed closest to 1.0. So a clip with no
   matches reports speed 1.0 whenever 1.0 was tried. `runner_up_score` = best score of any other song at any speed.
 - **Consequences.** Explainable in one sentence; no randomness. Status: accepted.
+
+## ADR-16 Speed-tolerant hash: log anchor cell + frequency ratio (2026-12-05, replaces ADR-11)
+- **Context.** On the 4 real songs, ADR-11's linear 20 Hz cells failed off-grid: a clip at 0.873 matched at 0.87
+  kept only 2% of hashes with anchors at 4-8 kHz and 0% above 8 kHz (85% at the exact speed). Real music has its
+  median peak at **5 kHz** (synthetic test songs: mostly below 2 kHz), where a 0.5% speed error is 25 Hz.
+  Stage 1 at 0.875: 6/16 correct (EXPERIMENTS 2026-12-05).
+- **Observation.** A speed change multiplies every frequency by the same factor, so the ratio f2/f1 of a hash's two
+  peaks does not depend on speed at all. Only the absolute anchor frequency f1 needs tolerance, and a relative
+  error needs log-scale cells.
+- **Options measured** (Stages 2 + 3, 128 clips at 8 speeds incl. 0.873, 1.133, 1.217, random starts; plus
+  leave-one-out queries of songs not in the index): linear 4 or 8 bins; log f1 + log f2; log f1 1-4% with ratio
+  1%, 0.5%, 0.3%. Coarser cells → more tolerance but higher scores for songs that are not there.
+- **Decision.** `hash = (floor(ln f1 / ln 1.02) << 20) | (floor(ln(f2/f1) / ln 1.003) + 2048) << 8 | dt`:
+  anchor in 2% log cells (`HASH_F1_STEP`), ratio in 0.3% log cells (`HASH_RATIO_STEP`; 0.003 is the finest step
+  that fits 12 bits), gap in frames as before. Result: 100% song + speed correct on Stages 2 and 3; songs not in the
+  index score at most 11-12 (vs true-match 10th percentile 22-33).
+- **Consequences.** Same hash for all stages; index size unchanged (one int64 per hash). Because the anchor cell is
+  2% wide, a 1% speed error also keeps many hashes, so score alone resolves speed only to about ±1% in Stage 1
+  (see ADR-17 for how Stage 3 gets finer). Re-check collisions on the 50-song index. Status: accepted.
+
+## ADR-17 Stage 3 refines speed with a fine warp search, not Theil–Sen (2026-12-05, amends ADR-8)
+- **Context.** CONTRACT.md describes Stage 3 as "speed refinement from the slope of matched points". Measured on
+  60 real clips at random speeds 0.76-1.29 (EXPERIMENTS 2026-12-05): the Theil–Sen slope of Stage 2's inliers has
+  median error 0.47% (p90 1.27%, max 2.5%), **worse than the 0.01 grid itself** (Stage 2: median 0.20%, max 0.69%).
+  Both time axes are quantised to 0.175 s frames, which is coarse for a 10 s clip. Least squares and a second
+  Theil–Sen fit after the re-match were no better.
+- **Decision.** Stage 3 = Stage 2, then warp the clip's peaks at Stage 2 speed ± `REFINE_RANGE` (0.012) in steps of
+  `REFINE_STEP` (0.001), keep the speed where the Stage 2 song scores best (ties: more pairs), then re-match once at
+  that speed with Stage 1's resampling. Report the stronger of the two matches at the refined speed. Measured:
+  median error 0.08%, p90 0.23%, max 0.47%; about 40 ms extra per clip.
+- **Consequences.** The API and every result field are unchanged; matched points still lie on a line whose slope is
+  the reported speed, so the app's plot is valid. CONTRACT.md's one-line description of Stage 3 is now inaccurate:
+  propose a `contract:` wording fix to the team (it is a frozen file). Slides must describe the fine search.
+  Status: accepted.

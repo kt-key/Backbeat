@@ -14,6 +14,74 @@ data used, numbers, conclusion. Numbers here feed `engine/README.md` and the sli
 
 ## Results
 
+### 2026-12-05: Real-song tuning of hash, scoring and Stage 3 (Phases 4-6)
+**Data.** The 4 development songs (17 min). `python -m engine.tools.bench` (index built in memory, clips cut
+`length × speed` from a random start, then `change_speed`; correct = right song AND speed error < 1%), plus
+throwaway scripts for the diagnostics. Settings as in `settings.py` at the time unless stated.
+
+**1. Off-grid failure with linear 20 Hz cells (ADR-11 design).** Stage 1, 10 s clips, 2 starts × 4 songs:
+0.873 → 5/8 correct, true scores 7-9 in the failures. Diagnosis: real songs' peak frequencies have percentiles
+10/25/50/75/90 = 1.0 / 2.5 / **5.0** / 7.7 / 9.6 kHz (synthetic songs: mostly < 2 kHz). Hash survival for a 0.873 clip
+resampled at grid speed 0.87 vs at the exact speed, by anchor frequency:
+
+| anchor | 0-1 kHz | 1-2 kHz | 2-4 kHz | 4-8 kHz | 8-12 kHz |
+| --- | --- | --- | --- | --- | --- |
+| exact speed | 0.91 | 0.87 | 0.87 | 0.85 | 0.85 |
+| 0.87 (20 Hz cells) | 0.31 | 0.25 | 0.14 | 0.02 | 0.00 |
+| 0.87 (40 Hz cells) | 0.38 | 0.37 | 0.28 | 0.14 | 0.03 |
+
+**2. Hash variants** (score at the nearest grid speed, 4 songs × 4 starts = 16 clips per speed; "oth" = best wrong
+song). Linear 4 bins: Stage 1 at 0.875 6/16, Stage 2 2/16. Linear 8: 15/16, 12/16. Log f1 2% + ratio 1%: 16/16 and
+14/16 with true median 37-188, oth ≤ 14. Then end-to-end (bench, Stages 2/3, 128 clips at 8 speeds; leave-one-out
+= songs not in the index, 64 clips):
+
+| anchor / ratio cells | Stage 2 / 3 correct | true score p10 (St 2 / 3) | not-in-index score p95 / max (St 3) |
+| --- | --- | --- | --- |
+| 1% / 1% | 0.99 / 0.99 | — | 13 / 19 |
+| 2% / 1% | 0.99 / 0.99 | — | 20 / 25 |
+| 3% / 1% | 0.99 / 0.99 | — | 26 / 32 |
+| 1.5% / 0.5% | 1.00 / 1.00 | 26 / 38 | 9 / 15 |
+| 2% / 0.5% | 1.00 / 1.00 | 26 / 41 | 11 / 14 |
+| **2% / 0.3%** | **1.00 / 1.00** | **22 / 33** | **8 / 12** |
+| 3% / 0.3% | 1.00 / 1.00 | 23 / 38 | 11 / 14 |
+
+→ ADR-16: log anchor 2% + ratio 0.3% (finest that fits 12 bits).
+
+**3. Frame phase.** Stage 0 true score of 10 s excerpts vs. the excerpt start's offset from the song's frame grid
+(24 excerpts): aligned 478 (median), ¼ frame 99, ½ frame 60, ¾ frame 108. Hop 0.1 s (½ overlap): 1579 / 536 / 392 /
+574, but 3.2× the hashes; hop 0.05 s: 13× the hashes. Real clips have random phase, so the hop stays at 0.175 s.
+Consequence: in Stage 1, resampling shifts the phase, so a 1% wrong speed can outscore the right one (example: clip
+at 1.0 scored 52 at 1.00 and 88 at 1.01).
+
+**4. Bin edges.** Same clip: at 1.00 its true matches split 52 / 48 over two fixed 0.5 s bins (offset exactly 30.0 s),
+and a repeat 6 s earlier won. → ADR-7 amended: sliding 0.5 s window.
+
+**5. Stage 3 refinement** (60 clips, true speed uniform in 0.76-1.29, Stage 2 found the right song in all):
+
+| method | median err | p90 | max | < 0.5% |
+| --- | --- | --- | --- | --- |
+| Stage 2 grid speed (baseline) | 0.20% | 0.53% | 0.69% | 0.88 |
+| Theil–Sen on Stage 2 inliers | 0.47% | 1.27% | 2.49% | 0.55 |
+| least squares on Stage 2 inliers | 0.51% | 1.20% | 2.35% | 0.50 |
+| Theil–Sen after re-match at that slope | 0.45% | 1.15% | 2.11% | 0.56 |
+| **fine warp search ±0.012, step 0.001** | **0.08%** | **0.23%** | **0.47%** | **1.00** |
+| fine warp, score-weighted centroid | 0.11% | 0.27% | 0.63% | 0.98 |
+
+→ ADR-17.
+
+**6. Final bench** (default settings after ADR-16/17, `MIN_SCORE = 10`, seed 0, 3 clips × 8 speeds × 4 songs):
+
+| stage | correct | song right | speed err median / p90 | score p10 / median | time median |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 0.12 (1.00 at speed 1.0, 0 elsewhere) | 0.12 | 0 / 0 | 2 / 3 (69 at 1.0) | 0.008 s |
+| 1 | 0.91 | 1.00 | 0.00% / 0.86% | 32 / 80 | 0.82 s |
+| 2 | 0.96 | 0.97 | 0.00% / 0.34% | 18 / 48 | 0.036 s |
+| 3 | 0.97 | 0.98 | 0.08% / 0.21% | 30 / 77 | 0.074 s |
+
+Songs not in the index (leave-one-out, 64 clips): false matches at `MIN_SCORE = 10`: Stage 0 0%, 1 9%, 2 2%, 3 3%;
+max score 9 / 12 / 11 / 12. Stage 2/3 misses are clips scoring just under 10 (quiet passages). Tuning: Phase 7.
+Stage 2 is ~23× faster than Stage 1 and more accurate on speed (item 3).
+
 ### 2026-12-05: Stage 0 on the 4 development songs
 10 s excerpts at 30 s and 100 s of each song (8 clips), index of the 4 songs, `settings.py` defaults.
 

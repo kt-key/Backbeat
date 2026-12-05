@@ -13,7 +13,7 @@ Person A's module. Implements the engine API in `CONTRACT.md` §2 and returns `e
 | `matching.py` | match query hashes against the index, offset-histogram scoring for all songs | no |
 | `search.py` | `recognise()`: stages 0-3, result assembly | `recognise` via `engine/__init__.py` |
 | `tests/` | unit tests, synthetic audio only | — |
-| `tools/bench.py` | stage agreement, timing, MIN_SCORE sweep | — |
+| `tools/bench.py` | accuracy / speed error / time per stage on the real songs; leave-one-out false matches; `--set` knob overrides | — |
 
 Data flow:
 
@@ -36,15 +36,16 @@ audio ──spectrogram──► Sxx ──find_peaks──► peaks (bin, frame
 | Frequency bin | 5 Hz, bins 0..2205 | `SAMPLE_RATE / NPERSEG` |
 | Peak time | `frame * HOP / SAMPLE_RATE` | frame **start**, so time is exactly proportional to frame [ADR-1] |
 | Target zone | dt 1..10 frames, \|df\| ≤ 400 bins | from TARGET_START / TARGET_T / TARGET_F |
-| Hash | `(f1 // 4) << 20 \| (f2 // 4) << 8 \| dt` | int64; frequencies in 20 Hz cells [ADR-2, ADR-11] |
+| Hash | `cell(ln f1, 2%) << 20 \| (cell(ln(f2/f1), 0.3%) + 2048) << 8 \| dt` | int64; log anchor cell + speed-invariant ratio [ADR-2, ADR-16] |
 
 Speed convention (from `config.py`): a clip at speed s has clip time = song time / s and clip frequency = song
 frequency × s. Converting a clip peak to the song's scale: `bin → bin / s`, `frame → frame * s`, kept as **floats**;
 `hash_peaks` rounds exactly once (dt to the nearest frame, frequencies into 20 Hz cells) [ADR-1].
 
-**Speed tolerance requirement [ADR-11].** A clip between two grid speeds is up to 0.5% off the nearest grid speed.
-Every stage must still match it, so a hash must survive a 0.5% frequency/time error. Exact 5 Hz bins do not (a 2 kHz
-peak moves 2 bins); 20 Hz cells do.
+**Speed tolerance requirement [ADR-16].** A clip between two grid speeds is up to 0.5% off the nearest grid speed.
+Every stage must still match it, so a hash must survive a 0.5% frequency/time error. A speed change multiplies all
+frequencies by one factor: the ratio f2/f1 is unchanged, and the anchor f1 moves by a fixed *percentage*, so it goes
+into log cells (2% wide). Linear cells (5 or 20 Hz) failed above ~2 kHz, where most peaks of real songs are.
 
 ## 3. Index [ADR-3, ADR-4, ADR-5, ADR-12, ADR-13]
 
@@ -82,15 +83,17 @@ the build (ADR-12). Loads + fingerprints in a `multiprocessing.Pool` of `min(BUI
 the parent directory. Also `python -m engine.index`. Numbers for the 4 development songs: EXPERIMENTS 2026-12-05
 (69k hashes, 1.1 MB, 5 s build, < 1 ms load).
 
-## 4. Matching and scoring [ADR-7]
+## 4. Matching and scoring [ADR-7, ADR-15]
 
-For one candidate speed: pairs = lookup(query hashes). For each pair,
-`offset = song_t − query_t_song_scale`, `bin = floor(offset / HIST_BIN_S)`. Count pairs per `(song_id, bin)` with
-`np.unique`; a song's score is its largest bin count. Winner = highest score; its pairs in the winning bin are the
-**inliers** used for `matched_points`, `matched_query_peaks` and Stage 3.
+For one candidate speed: pairs = lookup(query hashes) (`matching.match_hashes`). For each pair,
+`offset = song_t − query_t_song_scale` in seconds. A song's score is the largest number of its pairs whose offsets
+fit in one window of `HIST_BIN_S` (0.5 s) — a sliding window over the sorted offsets, so a cluster is never split
+by a bin edge. Winner = highest score; its pairs in the winning window are the **inliers** used for
+`matched_points` and `matched_query_peaks`.
 
-Across speeds: winner = (song, speed) with the highest score; `runner_up_score` = best score of any **other** song at
-any speed tried; `speed_scores[s]` = best score of any song at speed s.
+Across speeds: winner = (song, speed) maximising `(score, pairs of that song, −|speed − 1|)` (ADR-15);
+`runner_up_score` = best score of any **other** song at any speed tried; `speed_scores[s]` = best score of any song
+at speed s.
 
 Decision: `confidence = (score − runner_up) / score` (0 if score is 0). `song_id = None` when
 `score < MIN_SCORE` or `confidence < MIN_CONFIDENCE`.
@@ -102,16 +105,19 @@ Decision: `confidence = (score − runner_up) / score` (0 if score is 0). `song_
 | 0 | fingerprint clip once, match | 1 | 1.0 |
 | 1 | `change_speed(clip, 1/s)` → fingerprint → match; times ÷ s and Hz × s back to clip axes | len(speeds) | best s |
 | 2 | fingerprint once; `warp_peaks(peaks, s)` (floats) → re-hash → match | len(speeds) | best s |
-| 3 | Stage 2, then Theil–Sen slope k of the inliers (clip_t, song_t); re-match once at k with Stage 1's method | len(speeds) | k |
+| 3 | Stage 2, then warp at s2 ± 0.012 in 0.001 steps (best for the Stage 2 song) → k; re-match once at k with Stage 1's method | len(speeds) | k |
 
 Stage 2 is **not** bit-identical to Stage 1. The clip's spectrogram covers a different stretch of song per frame
-and per peak box, so it picks partly different peaks: only ~10% of warped hashes survive, against 60–80% after
-resampling. That is still enough to win clearly (synthetic test: 30/30 correct, true score 34 vs 4 for the best
-other song) at ~30× less time. Expect Stage 2 scores to be lower than Stage 1 scores. See EXPERIMENTS.md.
+and per peak box, so it picks partly different peaks; expect Stage 2 scores to be lower than Stage 1 scores (real
+songs: median 48 vs 80). It is nevertheless the more *accurate* stage on real songs (96% vs 91% song + speed within
+1%) at ~25× less time: resampling (Stage 1) changes how the clip's frames line up with the song's frames, and the
+score depends strongly on that alignment (EXPERIMENTS 2026-12-05, "frame phase"), so Stage 1 sometimes prefers a
+neighbouring speed. Warping keeps the clip's own frames.
 
-Stage 3 keeps the re-match only if it finds the same song with `score ≥ MIN_SCORE`; otherwise it returns the Stage 2
-answer (with `stage = 3`). It refines only with ≥ `REFINE_MIN_POINTS` inliers and k in [0.9·SPEED_MIN, 1.1·SPEED_MAX].
-`speed_scores` for Stage 3 is the Stage 2 curve.
+Stage 3 [ADR-17]: the fine warp search picks k; the re-match at k (resampling) usually scores higher than the warp,
+and the stronger of the two is reported for the Stage 2 song. If Stage 2 found no song, Stage 3 returns the Stage 2
+answer (with `stage = 3`). `speed_scores` and `n_candidates` for Stage 3 describe the Stage 2 grid search. Theil–Sen
+was measured and rejected: at 0.175 s frames its slope is less precise than the 0.01 grid.
 
 ## 6. Guarantees to Persons B and C (beyond CONTRACT.md) [ADR-9]
 
