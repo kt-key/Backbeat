@@ -24,6 +24,7 @@ Download the song audio from the team Drive into `data/songs/` and, once Person 
 
 | Path | Owner | What |
 | --- | --- | --- |
+| `docs/IMPLEMENTATION_PLAN.md` | all | the team plan: who does what, schedule, setup |
 | `CONTRACT.md` | all (frozen) | interfaces between modules — read first |
 | `CLAUDE.md` | all (frozen) | rules for Claude sessions |
 | `config.py`, `common/` | all (frozen) | shared constants, audio helpers, CSV layouts |
