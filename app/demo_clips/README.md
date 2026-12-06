@@ -1,6 +1,6 @@
 # Demo clips
 
-Clips are not committed (audio). They live in `data/reels/`; copy them to the presenting laptop's desktop.
+Clips are not committed (audio). They live in `data/reels/indexed/`; copy them to the presenting laptop's desktop.
 Chosen from the 2026-12-06 stage 3 run on the 30-song test index (`engine/docs/EXPERIMENTS.md`): high score and
 confidence, speed within 0.5% of the measured label. **Rechecked 2026-12-06 on the 100-song index**: every clip
 below is still "No match" at stage 0 and right (song and speed within 0.5%) at stage 3, confidence 0.80-0.91,
