@@ -2,7 +2,8 @@
 
 Clips are not committed (audio). They live in `data/reels/`; copy them to the presenting laptop's desktop.
 Chosen from the 2026-12-06 stage 3 run on the 30-song test index (`engine/docs/EXPERIMENTS.md`): high score and
-confidence, speed within 0.5% of the measured label.
+confidence, speed within 0.5% of the measured label. **Recheck after rebuilding the index on the 100-song dataset**:
+more songs means more chance matches, so scores and confidences will change.
 
 | # | File | Shows | Expected (stage 3) |
 | --- | --- | --- | --- |
