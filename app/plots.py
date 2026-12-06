@@ -4,9 +4,10 @@ Each function takes a RecognitionResult (and the clip audio for the spectrogram)
 and returns a matplotlib Figure. The app shows it with st.pyplot and closes it.
 All times are in seconds and all frequencies in Hz, as CONTRACT.md requires.
 
-Look (app/DESIGN.md): graphite ground, hairline grid, neutral data, and one cool colour for
-what the engine found (detected speed, fitted line, matched peaks). Labels name the lines
-directly instead of a legend box wherever there is room.
+Look (app/DESIGN.md): a dark graphite instrument panel, hairline grid, neutral data, and one cool
+colour for what the engine found (detected speed, fitted line, matched peaks). Labels name the
+lines directly instead of a legend box wherever there is room. The panel is dark in the light theme
+too: Streamlit does not rerun the script when the theme is switched, so figures cannot follow it.
 """
 import matplotlib
 matplotlib.use("Agg")   # no GUI window: we only render to images for the web page
@@ -36,7 +37,7 @@ def _use_theme() -> None:
         "font.sans-serif": [theme.FONT_TEXT, "DejaVu Sans"],
         "font.size": 10,
         "figure.dpi": 100, "savefig.dpi": 200,
-        "figure.facecolor": theme.PAPER, "axes.facecolor": theme.PAPER,
+        "figure.facecolor": theme.PAPER_2, "axes.facecolor": theme.PAPER_2,   # the dark panel
         "text.color": theme.INK_2, "axes.labelcolor": theme.MUTED,
         "axes.edgecolor": theme.RULE_2, "axes.linewidth": 1.0,
         "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False,
@@ -154,7 +155,7 @@ def spectrogram_with_peaks(audio, result):
     ax.set_xlabel("time in clip (s)")
     ax.set_ylabel("frequency (Hz)")
     legend = ax.legend(loc="upper right", fontsize=9, labelcolor=theme.INK, frameon=True,
-                       facecolor=theme.PAPER_2, edgecolor=theme.RULE, framealpha=0.9)
+                       facecolor=theme.PAPER, edgecolor=theme.RULE, framealpha=0.9)
     legend.get_frame().set_linewidth(1.0)
     _finish(fig, ax)
     return fig

@@ -1,23 +1,25 @@
-/* Hallmark · redesign: layout + restyle (app scope) · theme: console, graphite (deal: manual) · genre: modern-minimal · shape: app screen · signature: the pitch scale in the result
+/* Hallmark · redesign: layout + restyle (app scope) · theme: console, paper (light) + graphite (dark) (deal: manual) · genre: modern-minimal · shape: app screen · signature: the pitch scale in the result
  * critique: the answer now sits beside the clip, not below the fold; amber marks the person's choices, cool marks what the engine measured, nothing else is coloured
- * built: the project · fonts bundled (OFL) · Streamlit theme in .streamlit/config.toml, chart colours in app/theme.py · v2.0.0 */
+ * built: the project · fonts bundled (OFL) · Streamlit themes in .streamlit/config.toml · charts are a dark instrument panel in both themes (app/theme.py) · v2.0.0 */
 
+/* Every colour has a light and a dark value. light-dark() picks one from the color-scheme Streamlit sets on
+   the app, so these follow the theme chosen in the top-right menu without a rerun. */
 :root {
-  --rs-paper-3: #06080b;
-  --rs-paper: #0d1013;
-  --rs-paper-2: #15191c;
-  --rs-ink: #eceff2;
-  --rs-ink-2: #c3c8cc;
-  --rs-muted: #9da2a8;
-  --rs-rule: #2d3135;
-  --rs-rule-2: #484e54;
-  --rs-accent: #f7b83d;
-  --rs-cool: #6ebcfc;
-  --rs-cool-soft: #142e43;
-  --rs-ok: #61cb7c;
-  --rs-ok-soft: #162519;
-  --rs-bad: #f66d67;
-  --rs-bad-soft: #2f1a18;
+  --rs-paper-3: light-dark(#f1eee9, #06080b);
+  --rs-paper: light-dark(#faf8f4, #0d1013);
+  --rs-paper-2: light-dark(#ffffff, #15191c);
+  --rs-ink: light-dark(#17130f, #eceff2);
+  --rs-ink-2: light-dark(#3c3733, #c3c8cc);
+  --rs-muted: light-dark(#625c58, #9da2a8);
+  --rs-rule: light-dark(#e0ded8, #2d3135);
+  --rs-rule-2: light-dark(#c1bdb7, #484e54);
+  --rs-accent: light-dark(#a15c00, #f7b83d);
+  --rs-cool: light-dark(#116bb5, #6ebcfc);
+  --rs-cool-soft: light-dark(#d9eafc, #142e43);
+  --rs-ok: light-dark(#137738, #61cb7c);
+  --rs-ok-soft: light-dark(#dcf7e1, #162519);
+  --rs-bad: light-dark(#b63132, #f66d67);
+  --rs-bad-soft: light-dark(#ffe7e4, #2f1a18);
   --rs-font-text: "Host Grotesk", ui-sans-serif, system-ui, sans-serif;
   --rs-font-measured: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
   --rs-radius-card: 10px;
@@ -27,10 +29,11 @@
 html, body { overflow-x: clip; }
 
 /* ---- Streamlit page frame --------------------------------------------------------------------- */
-[data-testid="stMainBlockContainer"] { max-width: 1200px; padding-top: 40px; padding-bottom: 64px; }
+[data-testid="stMainBlockContainer"] { max-width: 1200px; padding-top: 80px; padding-bottom: 64px;   /* 80: clears the top bar with the menu */ }
 [data-testid="stDecoration"] { display: none; }
 [data-testid="stMain"] h2, [data-testid="stMain"] h3 { letter-spacing: -0.01em; }
-audio { color-scheme: dark; }
+/* The charts are images on a dark instrument panel in both themes: round them like the cards */
+[data-testid="stTabs"] [data-testid="stImage"] img { border-radius: var(--rs-radius-card); }
 
 /* ---- Header ------------------------------------------------------------------------------------ */
 .rs-header { padding-bottom: 24px; border-bottom: 1px solid var(--rs-rule); }
@@ -149,7 +152,7 @@ audio { color-scheme: dark; }
 
 /* ---- Phones ------------------------------------------------------------------------------------ */
 @media (max-width: 640px) {
-  [data-testid="stMainBlockContainer"] { padding-top: 24px; }
+  [data-testid="stMainBlockContainer"] { padding-top: 72px; }
   .rs-header .rs-header__name { font-size: 1.75rem; }
   .rs-card { padding: 20px; }
   .rs-card .rs-card__title { font-size: 1.625rem; }

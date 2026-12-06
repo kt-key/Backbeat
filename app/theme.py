@@ -1,8 +1,10 @@
-"""Design tokens shared by the page (app/style.css) and the charts (app/plots.py).
+"""Colour tokens for the charts (app/plots.py): the Hallmark "Console" theme, graphite colourway.
 
-Hallmark "Console" theme, graphite colourway (app/DESIGN.md). Two signal colours with fixed meanings:
-ACCENT (amber) is what the person controls, COOL (blue) is what the engine measured.
-Keep these values in step with .streamlit/config.toml and the :root block of app/style.css.
+The charts are a dark instrument panel in both the light and the dark theme (Streamlit does not rerun
+the script when the theme is switched, so a figure cannot follow it). The page itself takes its light
+and dark colours from .streamlit/config.toml and the :root block of app/style.css (app/DESIGN.md).
+Two signal colours with fixed meanings: ACCENT (amber) is what the person controls, COOL (blue) is
+what the engine measured. Keep the dark values here in step with those two files.
 """
 from pathlib import Path
 

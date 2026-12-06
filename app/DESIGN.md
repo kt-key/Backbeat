@@ -43,9 +43,17 @@ The redesign changes how things look, never what the app does. Every one of thes
 - **Signature:** the pitch scale: a ruler from 0.75x to 1.30x (the engine's speed range) with the original
   1.00x marked and the detected speed placed on it. It appears only in the result.
 
-## System: Hallmark theme Console, graphite colourway (`deal: manual`, app scope)
+## System: Hallmark theme Console (`deal: manual`, app scope), light and dark
 
-- **Colour:** graphite ground in three steps (`#06080b`, `#0d1013`, `#15191c`), ink `#eceff2`, secondary
+- **Themes:** both, switched from Streamlit's top-right menu (System / Light / Dark), which stays exactly as
+  Streamlit ships it (Rerun, Clear cache, Print, Record screen, Deploy). Light is Console's "paper" colourway
+  (warm paper `#faf8f4`, ink `#17130f`, amber `#a15c00`, cool `#116bb5`, every text colour 4.9:1 or more);
+  dark is its "graphite" colourway below. Streamlit colours are in `[theme.light]` / `[theme.dark]`; the page's
+  own CSS gives each token both values with `light-dark()`, so the result card follows a switch at once.
+- **Charts are a dark instrument panel in both themes.** Streamlit does not rerun the script when the theme is
+  switched (tested), so a matplotlib figure cannot follow it; drawing charts as inline SVG would follow it but
+  loses Streamlit's fullscreen button on images. A dark panel reads well on the light page, like a scope.
+- **Colour (dark):** graphite ground in three steps (`#06080b`, `#0d1013`, `#15191c`), ink `#eceff2`, secondary
   `#c3c8cc`, muted `#9da2a8`, hairlines `#2d3135` / `#484e54`. Two signals with fixed meanings:
   **amber `#f7b83d` = what the person controls** (selected mode, active tab, focus); **cool `#6ebcfc` = what
   the instrument measured** (speed marker, confidence, matched peaks, fitted line). Ok `#61cb7c` and bad
@@ -59,7 +67,8 @@ The redesign changes how things look, never what the app does. Every one of thes
 
 ## Layout
 
-- Wide page capped at 1200 px. A slim header (name and one line on what it does).
+- Wide page capped at 1200 px, below Streamlit's own top bar and menu. A slim header (name and one line on what
+  it does).
 - Two columns on desktop: **Clip** (mode, upload / record, the clip player) on the left, **Result** on the
   right, so the answer appears beside the input without scrolling. Phones stack them.
 - Empty state in the result column before a clip is given: what will appear and the one action that fills it.
@@ -71,9 +80,9 @@ The redesign changes how things look, never what the app does. Every one of thes
 
 | File | What |
 | --- | --- |
-| `.streamlit/config.toml` | Streamlit theme (colours, fonts, radius), static serving for the fonts, minimal toolbar |
+| `.streamlit/config.toml` | Streamlit light and dark themes (colours, fonts, radius), static serving for the fonts |
 | `app/static/fonts/` | Host Grotesk and Atkinson Hyperlegible Mono (TTF + OFL licences) |
-| `app/theme.py` | the colour tokens and font paths, shared by the page and the charts |
+| `app/theme.py` | the charts' colour tokens (graphite) and the font paths |
 | `app/style.css` | Hallmark stamp, `:root` tokens and the few classes the result card needs |
 | `app/components.py` | small functions that return the result card, pitch scale and empty-state HTML |
 | `app/plots.py` | same three figures, restyled; same function names and inputs |
@@ -83,8 +92,8 @@ Run from the repo root (`streamlit run app/streamlit_app.py`) so Streamlit finds
 
 ## Checked (2026-12-06)
 
-Screenshots at 1440 and 390 px of every state: empty, result, each plot tab, play at normal speed, side by
+Screenshots at 1440 and 390 px, in the light and the dark theme, of every state: empty, result, each plot tab, play at normal speed, side by
 side, plain no match, side by side with plain failing (a wrapper that makes stage 0 miss), clip too short.
-`pytest` passes; the app loads headless on the stub and on the real engine; all three modes switch without
+switching the theme from the menu with a result on screen recolours the card at once; `pytest` passes; the app loads headless on the stub and on the real engine; all three modes switch without
 errors. Not checkable here: the live microphone (same code path as before, only moved) and the real songs
 (the dataset zip was not on this machine).
