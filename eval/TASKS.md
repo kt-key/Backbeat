@@ -8,10 +8,10 @@ when the real engine arrives.
 
 | Task | Code | Still to do |
 | --- | --- | --- |
-| B1 Songs | local testing set: 30 songs in `data/songs.csv`, 10 in `data/holdout.csv`, audio in `data/songs/` | final song list; commit the CSVs only then |
-| B2 Synthetic clips | done: full run, 1,540 clips (30 songs x 48 + 10 holdout songs x 10) in `data/queries.csv` (local testing set) | regenerate and commit once the song list is final |
-| B3 Real clips | done: 18 reel clips labelled in `data/reels.csv` (16 indexed, 2 holdout), speeds measured with `data/measure_speed.py`, registered | phone re-recordings (~10); check by ear the clips flagged in `notes` |
-| B4 Evaluation runner | done (`eval/run_eval.py`) | the current `results/results.csv` is **stub** rows only: rebuild the index on the 30 songs (`python -m engine.build`), rerun with `--fresh`; commit with the final dataset |
+| B1 Songs | local testing set: 100 songs in `data/songs.csv` (69 Hindi, 15 Punjabi, 6 Tamil, 6 Telugu, 2 Urdu, 1 Gujarati, 1 Kannada; 1964-2024), 30 in `data/holdout.csv`; 70 + 20 of them fetched with `data/fetch_dataset.py` (3 wrong picks replaced by hand, see `data/fetch_log.csv`) | final song list; commit the CSVs only then |
+| B2 Synthetic clips | code done; `data/queries.csv` still holds the 1,540 clips of the earlier 30-song set | regenerate for 100 + 30 songs (`python -m data.make_queries`, ~5,100 clips, ~2 GB) |
+| B3 Real clips | 60 clips labelled and registered: 18 by hand + 42 by `data/fetch_dataset.py`; 58 of 33 indexed songs, 2 of holdout songs; 29 slowed, 31 sped up, 0.76-1.40x; chroma match score median 0.99 (min 0.89) | more holdout real clips (only 2); drop `srivalli_sped_up` (1.402x, at the measuring grid's edge); run `measure_speed --validate 50`; phone re-recordings |
+| B4 Evaluation runner | done (`eval/run_eval.py`) | the current `results/results.csv` is **stub** rows only: rebuild the index on the 100 songs (`python -m engine.build`), rerun with `--fresh`; commit with the final dataset |
 | B5 Graphs | done (`eval/plots.py`) | run on real results, check titles, commit figures + `results/summary.md` |
 
 Two real clips (`satranga_slowed_reverb`, `tujhe_kitna_chahne_lage_slowed_reverb`) are time-stretched
