@@ -194,3 +194,8 @@ the status of an old one if it changes. Never delete entries.
   runner-ups (inflated confidence) and unusually low best scores. Stage 3 reports a resampled re-match score but a
   runner-up mostly from Stage 2's warps (lower scale), which also inflates its confidence. Retune on the 30-50 song
   index with B's holdout clips (Phase 7 follow-up). Status: accepted, provisional.
+- **Update 2026-12-06: confirmed on 100 songs with real holdout songs.** `tune --holdout` (new option: unknown clips
+  from the 30 never-indexed songs in `data/holdout.csv`, against the full index): 2,400 known and 480 holdout clips.
+  At (10, 0.5): known correct 0.96 (Stage 2) / 0.98 (Stage 3), false matches 0.00. Without the confidence check,
+  25-29% of holdout clips would be false matches, so the relative threshold is what scales, as expected. Lower
+  thresholds gain ≤ 1% accuracy and cost 1-2% false matches. Values unchanged. Status: accepted.

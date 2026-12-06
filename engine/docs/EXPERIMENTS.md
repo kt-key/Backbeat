@@ -14,6 +14,61 @@ data used, numbers, conclusion. Numbers here feed `engine/README.md` and the sli
 
 ## Results
 
+### 2026-12-06: 100-song index, benchmark and threshold check on real holdout songs
+
+Settings unchanged (`settings.py` defaults, MIN_SCORE 10, MIN_CONFIDENCE 0.5). Data: local testing dataset,
+100 indexed songs (415 min of audio) + 30 holdout songs (`data/holdout.csv`, never indexed). Machine: 18-CPU
+Linux laptop, 15 GB RAM, Python in `.venv`.
+
+**Index build** (`python -m engine.build`): 100 songs, 0 skipped, 1,542,516 hashes, 14.0 s, 7.2 MB.
+
+**Quick bench** (`python -m engine.tools.bench --clips 1 --speeds 0.873 1.0 1.25`: 300 clips per stage):
+
+| stage | correct | song ok | speed err median / p90 | score median | runner-up max | time median |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0.33 (= all 1.0× clips) | 0.33 | 0 / 0 | 6 | 25 | 0.008 s |
+| 1 | 0.88 | 0.97 | 0.34% / 0.80% | 98 | 128 | 0.72 s |
+| 2 | 0.96 | 0.96 | 0.00% / 0.34% | 54 | 27 | 0.066 s |
+| 3 | 0.98 | 0.98 | 0.00% / 0.16% | 94 | 52 | 0.110 s |
+
+**Thresholds** (`python -m engine.tools.tune --holdout --stages 2 3 --clips 3 --seed 2`): 2,400 known clips
+(100 songs × 8 speeds × 3) and 480 unknown clips (30 holdout songs × 8 speeds × 2) against the full 100-song
+index. Cell = known correct / false-match rate on holdout clips.
+
+| MIN_SCORE / MIN_CONFIDENCE | 0.0 | 0.3 | 0.4 | **0.5** | 0.6 |
+| --- | --- | --- | --- | --- | --- |
+| Stage 2, 8 | 0.99/0.57 | 0.98/0.05 | 0.97/0.01 | 0.96/0.00 | 0.93/0.00 |
+| Stage 2, **10** | 0.98/0.25 | 0.98/0.04 | 0.97/0.01 | **0.96/0.00** | 0.93/0.00 |
+| Stage 2, 20 | 0.94/0.00 | 0.94/0.00 | 0.94/0.00 | 0.94/0.00 | 0.92/0.00 |
+| Stage 3, 8 | 0.99/0.60 | 0.99/0.07 | 0.98/0.02 | 0.98/0.00 | 0.97/0.00 |
+| Stage 3, **10** | 0.99/0.29 | 0.98/0.06 | 0.98/0.02 | **0.98/0.00** | 0.97/0.00 |
+| Stage 3, 20 | 0.98/0.00 | 0.98/0.00 | 0.98/0.00 | 0.98/0.00 | 0.97/0.00 |
+
+As predicted (ADR-16/18), unknown songs score higher by chance with 100 songs: with the confidence check off, 25-29%
+of holdout clips would be false matches at MIN_SCORE 10. The confidence threshold removes them all at 0.5, with no
+loss of known accuracy compared to 0.4. **Thresholds confirmed unchanged** (ADR-18 updated). A seed-1 run was
+killed by the out-of-memory killer (two tune runs + the clip generator at once on 15 GB); one run is enough.
+
+**Full evaluation** (`python -m eval.run_eval --stages 0 1 2 3 --workers 12`, then `python -m eval.plots`):
+4,800 synthetic clips of indexed songs, 300 synthetic holdout clips, 61 real Reels of indexed songs, 42 real holdout
+uploads; all four stages on every clip (stage 1 is cheap enough: 7 min on 12 workers). Full tables in
+`results/summary.md`, figures in `results/figures/`.
+
+| stage | all synthetic (indexed) | clean, speed ≠ 1.0 | real Reels | holdout left unmatched | time median |
+| --- | --- | --- | --- | --- | --- |
+| 0 | 4.1% | 0.0% | 0.0% | 341/342 | 0.012 s |
+| 1 | 94.6% | 98.3% | 73.8% | 342/342 | 1.05 s |
+| 2 | 85.3% | 96.1% | 68.9% | 340/342 | 0.083 s |
+| 3 | 92.0% | 98.6% | 78.7% | 341/342 | 0.140 s |
+
+Stage 1 beats stage 3 overall only because of the hardest conditions (stage 1 / 3): 0 dB noise 74% / 43%, 5 dB
+87% / 79%, 3 s clips 80% / 59%. On clean speed changes, reverb and real Reels stage 3 is equal or better, at 7×
+less time. Warped peaks (stage 2, the start of stage 3) coincide with fewer song peaks than a recomputed spectrogram
+when noise or a short clip leaves few strong peaks. Possible fix (not done): fall back to stage 1 when stage 3's
+best score is low. **No wrong answers at stages 1-3:** every miss on an indexed song (stage 1: 277, 2: 723, 3: 399)
+is "No match"; none names a wrong song or a speed > 1% off. Stage 0 named a wrong song 14 times (of 4,800).
+All 42 real holdout uploads left unmatched at every stage.
+
 ### 2026-12-06: Stage 3 on 18 real Reels (30-song local test index)
 
 Settings unchanged from Phase 7 (MIN_SCORE 10, MIN_CONFIDENCE 0.5). Index: 30 songs, 449,253 hashes. Clips: full

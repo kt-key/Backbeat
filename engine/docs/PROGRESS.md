@@ -3,16 +3,18 @@
 Read this first in every session; update it at the end. Design: `DESIGN.md`. Why: `DECISIONS.md`.
 
 ## Status
-**Current phase:** 0-7 committed locally; **real engine live** (`engine/search.py`, `USING_STUB = False`).
-`test_real_roundtrip` passes. **Pushed and merged** into `main` (PR #3, 2026-12-06): the whole team is on the
-real engine.
-A local testing dataset exists (not committed): 100 songs in `data/songs.csv`, 30 holdout in `data/holdout.csv`,
-60 real clips in `data/reels.csv` (fetched with `data/fetch_dataset.py`). `data/index.pkl` is still the earlier
-30-song build (2026-12-06); pytest 54 passed. Real-Reel smoke test on 30 songs: EXPERIMENTS 2026-12-06.
-**Next step:** rebuild the index on the 100 songs (`python -m engine.build`), rerun bench / `--unknown` /
-`engine.tools.tune`, retune thresholds (ADR-18; more songs → higher chance scores), then update README / SLIDES
-numbers from `results/summary.md`.
-Build the index with `python -m engine.build`; measure with `python -m engine.tools.bench`.
+**Current phase:** 0-7 done; **real engine live** (`engine/search.py`, `USING_STUB = False`), merged into `main`
+(PR #3). Development now on Linux (`.venv/bin/python`, ffmpeg from the system package manager).
+Local testing dataset (not committed): 100 songs in `data/songs.csv`, 30 holdout in `data/holdout.csv`, 103 real
+clips in `data/reels.csv` (61 of indexed songs, 42 of holdout songs). `data/index.pkl` = 100-song build
+(2026-12-06, 1.54 M hashes). Thresholds MIN_SCORE 10 / MIN_CONFIDENCE 0.5 confirmed on real holdout songs (ADR-18).
+Full evaluation done: `results/results.csv` (all clips x stages 0-3), `results/summary.md`, `results/figures/`;
+engine numbers in `README.md` and EXPERIMENTS 2026-12-06.
+**Next step:** when the human declares the final song list: add songs / clips, `python -m engine.build`,
+`python -m data.make_queries`, `python -m data.add_reels`, `python -m eval.run_eval --fresh`, `python -m eval.plots`,
+recheck `app/demo_clips/README.md`, then commit the data CSVs and `results/`. `docs/SLIDES.md` still holds the
+4-song numbers: update it from `results/summary.md` with the slides (C4).
+Optional: stage 3 falls back to stage 1 when its score is low (better in heavy noise / 3 s clips; EXPERIMENTS).
 
 ## Phases
 - [x] **0. Setup.** `.venv` + requirements (Python 3.11), ffmpeg 9.1 (winget; new terminals see it on PATH),
@@ -45,13 +47,12 @@ Build the index with `python -m engine.build`; measure with `python -m engine.to
 ## Blockers and dependencies
 - Final song list: a local testing set (100 + 30 holdout) is in use; the final list is still to come.
 - ~~Holdout clips from Person B~~: generated (`h*-holdout-*` rows in `data/queries.csv`).
-- ffmpeg: a VS Code terminal opened before the winget install does not see it (pydub "Couldn't find ffmpeg",
-  then `FileNotFoundError` in `build_index`). Restart VS Code, or in PowerShell refresh PATH for the session:
-  `$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')`.
-- `data/index.pkl` (earlier 30-song build) exists locally only; rebuild with `.venv\Scripts\python -m engine.build` after any
-  fingerprint-settings change or new song list. Upload to Drive together with the push.
-- When the 30-50 song list arrives: rebuild, rerun `python -m engine.tools.bench` and `--unknown`, recheck
-  MIN_SCORE (more songs → higher scores for songs that are not in the index, ADR-16).
+- ffmpeg must be on PATH (`load_audio` decodes mp3 with it; without it pydub warns "Couldn't find ffmpeg" and
+  `build_index` stops with `FileNotFoundError`). Linux: install it with the package manager.
+- `data/index.pkl` (100-song build) exists locally only; rebuild with `.venv/bin/python -m engine.build` after any
+  fingerprint-settings change or new song list.
+- When the final song list arrives: rebuild, rerun `python -m engine.tools.tune --holdout` and recheck the
+  thresholds (more songs → higher scores for songs that are not in the index, ADR-16/18).
 
 ## Messages to send the team
 - On push: real engine is live; download `index.pkl` from Drive into `data/`; without it every result is
@@ -60,7 +61,7 @@ Build the index with `python -m engine.build`; measure with `python -m engine.to
   vs 80) and is more accurate on speed; Stage 1's speed is only ±1% (frame-phase effect). Stage 3 median speed error
   0.08%. Stage 0 fails on any speed change ≥ ~2%.
 - For everyone: once `data/index.pkl` exists, the frozen `test_real_roundtrip` runs and decodes an mp3, so
-  **ffmpeg must be on PATH** for `pytest` to pass (restart VS Code after installing it).
+  **ffmpeg must be on PATH** for `pytest` to pass.
 - For C: stage slide content is in `engine/docs/SLIDES.md`; viva-level explanation in `engine/README.md`.
 - Proposal (contract change, needs all three): skip `test_result_shape` when the real engine has no index.
 - ~~Proposal (contract wording): CONTRACT.md §2 Stage 3 wording~~: done 2026-12-06 (fine warp search, ADR-17).
@@ -89,3 +90,6 @@ Build the index with `python -m engine.build`; measure with `python -m engine.to
   indexed clips right song, 2/2 holdout clips rejected (EXPERIMENTS).
 - 2026-12-06: local dataset grown to 100 + 30 holdout songs and 60 real clips (`data/fetch_dataset.py`); index not
   yet rebuilt.
+- 2026-12-06: index rebuilt on 100 songs (14 s); `tune --holdout` (new) confirmed thresholds on 30 real holdout
+  songs; full evaluation of 5,203 clips x 4 stages; stage 1 vs 3 trade-off and "no wrong answers" recorded
+  (EXPERIMENTS); README numbers replaced; demo clips rechecked.

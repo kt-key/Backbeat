@@ -36,14 +36,18 @@ spread out. A song's score = the most of its pairs whose offsets fit in one 0.5 
 
 | stage | idea | correct* | speed error (median) | time per 10 s clip |
 | --- | --- | --- | --- | --- |
-| 0 | plain Shazam: match the clip as it is | 100% at 1.0× and 1.01×, ~0% from 1.02× on | — | 9 ms |
-| 1 | for each of 56 speeds s (0.75-1.30): resample the clip back to normal speed, fingerprint, match | 91% | 0.00% (p90 0.86%) | 0.84 s |
-| 2 | fingerprint once; for each s move the peaks instead (frequency ÷ s, time × s) and re-hash | 95% | 0.00% (p90 0.34%) | 0.04 s |
-| 3 | stage 2, then a finer search (steps of 0.001) around the best speed, then one re-match at that speed | 97% | 0.08% (p90 0.18%) | 0.09 s |
+| 0 | plain Shazam: match the clip as it is | 97% at 1.0×, 0% at any other speed | — | 0.01 s |
+| 1 | for each of 56 speeds s (0.75-1.30): resample the clip back to normal speed, fingerprint, match | 98.3% | 0.00% (off-grid 0.34%) | 1.05 s |
+| 2 | fingerprint once; for each s move the peaks instead (frequency ÷ s, time × s) and re-hash | 96.1% | 0.00% (off-grid 0.27%) | 0.08 s |
+| 3 | stage 2, then a finer search (steps of 0.001) around the best speed, then one re-match at that speed | 98.6% | 0.08% (off-grid 0.08%) | 0.14 s |
 
-\* right song and speed within 1%, 96 clips of the 4 development songs at 8 speeds including off-grid 0.873,
-1.133 and 1.217 (`engine/docs/EXPERIMENTS.md`, 2026-12-05). Provisional: the local dataset now has 100 songs, but
-the index has not been rebuilt and re-measured on it yet; final numbers come from `results/summary.md`.
+\* right song and speed within 1%, on clean 10 s clips of the 100 indexed songs at 14 speeds other than 1.0×
+(2,800 clips, including off-grid 0.873, 1.133 and 1.217). From `python -m eval.run_eval` + `eval.plots`
+(`results/summary.md`, local 100-song testing dataset, 2026-12-06).
+
+Harder clips (stage 1 / stage 3): white noise at 0 dB SNR 74% / 43%; 3 s clips 80% / 59%; heavy reverb (room 0.9)
+83% / 89%; real Reels of indexed songs 74% / 79% (61 clips). Songs not in the index: 0 of 42 real uploads and
+≤ 2 of 300 synthetic clips falsely matched at any stage.
 
 - **Stage 0** fails on sped-up clips because both the hash frequencies and the time gaps change with speed: at
   1.02× and 1.03× it recognised 0 of 12 clips (1.01× still works, thanks to the tolerant hash).
@@ -77,8 +81,12 @@ the index has not been rebuilt and re-measured on it yet; final numbers come fro
 
 ## Known limits
 
-- Tuned on 4 songs. With the 100-song index, songs that are not in the index will score higher by chance: rerun
-  `engine.tools.bench --unknown` and `engine.tools.tune`, and retune `MIN_SCORE` / `MIN_CONFIDENCE` (ADR-18).
+- Thresholds confirmed on the 100-song index with 30 real holdout songs (`engine.tools.tune --holdout`, ADR-18):
+  without the confidence check 25-29% of unknown clips would be false matches; with it, none.
+- Stage 2 (and so stage 3, which starts from it) loses more than stage 1 when the signal is weak: warped peaks
+  match fewer song peaks than a re-computed spectrogram does. Stage 1 is better at 0-5 dB noise and on 3 s clips,
+  at 7× the time. Every miss at stage 3 is a "No match", not a wrong song.
 - A clip's score depends on how its frames line up with the song's (up to 8× between best and worst case). A
   smaller hop would reduce that but makes the index 3-13× larger (EXPERIMENTS, "frame phase").
-- Reverb, noise and phone re-recordings are untested here; Person B's evaluation measures them.
+- Phone re-recordings are untested. Time-stretched uploads (tempo changed, pitch kept) are outside the speed
+  model and are recognised at the wrong speed or not at all.
