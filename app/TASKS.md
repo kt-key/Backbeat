@@ -9,7 +9,7 @@ Build against the stub engine from the first hour; nothing should change when th
 | --- | --- | --- |
 | C1 Skeleton | done (`app/streamlit_app.py`) | - |
 | C2 Result views | done (`app/plots.py`; clips under 1 s are rejected) | - |
-| C3 Real engine | the real engine is live on `main` (stub banner gone) | needs `data/index.pkl` (else every clip is "No match"); test 3-4 real clips from `data/reels/`; write `app/demo_clips/README.md` |
+| C3 Real engine | live, index built on the 30-song test set; demo clips chosen in `app/demo_clips/README.md` | try them in the app; record a live-mic demo clip |
 | C4 Slides | outline done (`slides/outline.md`), stage slides aligned with `engine/docs/SLIDES.md` | fill `{{numbers}}` from `results/summary.md` once B's real run exists; build the deck; record the backup video |
 
 ## Files to create
