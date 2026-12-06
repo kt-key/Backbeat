@@ -10,7 +10,7 @@ Steps (each prints one progress line per item; re-running skips what is already 
   2 holdout  every `holdout` row not yet in data/holdout.csv                     -> data/songs/hNN.mp3
   3 reels    for every song in both lists, search a "slowed reverb" and a "sped up" upload, cut 10 s
              from 40% into it, and keep it only if data.measure_speed confirms it is that song,
-             resampled (not time-stretched), and really faster / slower      -> data/reels/*.wav
+             resampled (not time-stretched), and really faster / slower      -> data/reels/{indexed,holdout}/*.wav
   4 add      python -m data.add_reels (register the clips in data/queries.csv)
 
 How a search result is chosen: the first of the top results whose title contains the song's whole
@@ -34,7 +34,7 @@ import yt_dlp
 import config
 from common.audio import duration_s, excerpt, load_audio, save_wav
 from common.schemas import SONGS_COLUMNS
-from data.add_reels import LABEL_COLUMNS, LABELS_CSV, read_labels
+from data.add_reels import LABEL_COLUMNS, LABELS_CSV, read_labels, reel_folder
 from data.add_reels import main as add_reels_main
 from data.make_queries import HOLDOUT_CSV, read_song_list
 from data.measure_speed import MIN_GOOD_SCORE, STRETCH_MARGIN, score_resample, score_stretch, search_speed, song_chroma
@@ -247,7 +247,7 @@ def fetch_reels(limit, lists=("index", "holdout")):
                         detail=f"{kind}: {reason}")
                     continue
                 filename = f"{stem}.wav"
-                save_wav(config.REELS_DIR / filename, clip)
+                save_wav(reel_folder(sid) / filename, clip)              # indexed/ or holdout/
                 append_row(LABELS_CSV, LABEL_COLUMNS, {
                     "filename": filename, "song_id": sid, "approx_speed": speed, "source": "reel",
                     "notes": f"auto: speed measured by chroma match vs original (score {score:.2f}); {url_of(r)}"})

@@ -42,7 +42,7 @@ Never commit `results.csv` / figures made by the stub, or anything in `results/s
 | `data/songs.csv` | the agreed song list (replace the 3 example rows) |
 | `data/make_queries.py` | generates synthetic clips + appends rows to `data/queries.csv` |
 | `data/holdout.csv` | the 10 never-indexed songs, same columns as songs.csv (audio in `data/songs/`, e.g. `h01.mp3`) |
-| `data/add_reels.py` | registers hand-labelled real clips from `data/reels/` into `data/queries.csv` |
+| `data/add_reels.py` | registers hand-labelled real clips from `data/reels/indexed/` (songs in the index) and `data/reels/holdout/` (song_id -1, should give "No match") into `data/queries.csv` |
 | `data/reels.csv` | labels for the real clips: `filename, song_id, approx_speed, source, notes` (committed; audio is not) |
 | `data/fetch_dataset.py` | grows the local dataset from YouTube: songs and holdout songs from a local wishlist `data/fetch_list.csv` (columns `list,title,film,language,year,artist`), then real slowed / sped-up clips, each kept only if `measure_speed`'s check confirms song and speed; every pick logged with its URL in `data/fetch_log.csv` (both CSVs local, not committed) |
 | `data/measure_speed.py` | measures each real clip's speed against its original song by chroma matching (engine-independent), `--write` stores it in `data/reels.csv`, `--validate N` checks the method on synthetic clips |
@@ -79,7 +79,7 @@ Never commit `results.csv` / figures made by the stub, or anything in `results/s
 
 ### B3. Real clips (~1-2 h, shared with the whole team)
 - 10-30 real Reels / Shorts / "slowed + reverb" uploads using indexed songs, cut to ~10 s,
-  saved in `data/reels/`, plus ~10 phone-speaker re-recordings.
+  saved in `data/reels/indexed/` (or `data/reels/holdout/` for never-indexed songs), plus ~10 phone-speaker re-recordings.
 - `python -m data.add_reels` adds them (source = reel/phone, speed_known = 0, approximate speed).
 - **As built:** labels go in `data/reels.csv` (instructions at the top of `data/add_reels.py`). All labels
   are checked before anything is written; `query_id` = `<source>-<file name>`, so ids stay stable.

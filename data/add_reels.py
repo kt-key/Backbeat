@@ -2,7 +2,8 @@
 
     python -m data.add_reels
 
-1. Put each real clip (~10 s; mp4 / m4a / mp3 / wav, anything ffmpeg reads) in data/reels/.
+1. Put each real clip (~10 s; mp4 / m4a / mp3 / wav, anything ffmpeg reads) in data/reels/indexed/ if its song
+   is in data/songs.csv, or in data/reels/holdout/ if it is not (song_id -1: it should give "No match").
 2. Add one line per clip to data/reels.csv (this label file IS committed, the audio is not):
 
        filename,song_id,approx_speed,source,notes
@@ -42,15 +43,26 @@ def read_labels():
         return list(reader)
 
 
+def reel_folder(song_id):
+    """data/reels/holdout/ for a never-indexed song (song_id -1), data/reels/indexed/ for every other clip."""
+    return config.REELS_DIR / ("holdout" if int(song_id) == -1 else "indexed")
+
+
+def reel_path(label):
+    """Where one labelled clip's audio lives."""
+    return reel_folder(label["song_id"]) / label["filename"]
+
+
 def check_label(label, known_song_ids):
     """Return a list of problems with one label row (empty list = fine)."""
     problems = []
-    if not (config.REELS_DIR / label["filename"]).exists():
-        problems.append("file not found in data/reels/")
     try:
         sid = int(label["song_id"])
         if sid != -1 and sid not in known_song_ids:
             problems.append(f"song_id {sid} is not in songs.csv (use -1 for a non-indexed song)")
+        path = reel_path(label)
+        if not path.exists():
+            problems.append(f"file not found in {path.parent.relative_to(config.ROOT).as_posix()}/")
     except ValueError:
         problems.append(f"song_id '{label['song_id']}' is not an integer")
     try:
@@ -72,7 +84,7 @@ def make_query_id(source, filename):
 
 def label_to_query_row(label):
     """Load the clip once (to check it decodes and to measure it) and build its queries.csv row."""
-    path = config.REELS_DIR / label["filename"]
+    path = reel_path(label)
     length = duration_s(load_audio(path))
     if length > LONG_CLIP_S:
         print(f"  warning: {label['filename']} is {length:.1f} s long; we agreed on ~10 s clips")
@@ -111,12 +123,13 @@ def main():
     if dupes:
         raise SystemExit(f"two files give the same query_id {sorted(dupes)}: rename one of them")
 
-    # 2. files in data/reels/ that nobody labelled yet
-    labelled = {l["filename"] for l in labels}
+    # 2. files in data/reels/ that are not where a label expects them (unlabelled, or in the wrong folder)
+    expected = {reel_path(l) for l in labels}
     if config.REELS_DIR.exists():
-        for f in sorted(config.REELS_DIR.iterdir()):
-            if f.is_file() and not f.name.startswith(".") and f.name not in labelled:
-                print(f"  note: {f.name} is in data/reels/ but not in data/reels.csv (ignored)")
+        for f in sorted(config.REELS_DIR.rglob("*")):
+            if f.is_file() and not f.name.startswith(".") and f not in expected:
+                print(f"  note: {f.relative_to(config.ROOT).as_posix()} is not where data/reels.csv expects it "
+                      "(unlabelled, or in the wrong folder; ignored)")
 
     # 3. keep synthetic rows, replace reel / phone rows
     kept = []

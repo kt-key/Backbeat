@@ -28,7 +28,7 @@ from scipy.signal import fftconvolve
 import config
 from common.audio import change_speed, load_audio
 from common.songs import song_path
-from data.add_reels import LABEL_COLUMNS, LABELS_CSV, read_labels
+from data.add_reels import LABEL_COLUMNS, LABELS_CSV, read_labels, reel_path
 from data.make_queries import HOLDOUT_CSV, read_song_list
 
 HOP = 512                                   # chroma frame step: 512 samples = 23 ms
@@ -125,7 +125,7 @@ def describe(m):
 def measure_reels(write):
     labels = read_labels()
     for i, label in enumerate(labels, 1):
-        clip = load_audio(config.REELS_DIR / label["filename"])
+        clip = load_audio(reel_path(label))
         m = measure(clip, int(label["song_id"]))
         verdict = describe(m)
         print(f"[{i}/{len(labels)}] {label['filename']:<46} label {label['approx_speed']:>6}  "
