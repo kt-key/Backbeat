@@ -23,9 +23,10 @@ may work in any module. The A/B/C split is kept as the module layout and task li
    RecognitionResult, USING_STUB`). Never import from `engine.search`, `engine.index` or `engine.stub` directly.
 4. Use `common.audio` for loading, saving, speed changes and excerpts. Never write a second version.
 5. Run `pytest` before every commit. Do not commit if it fails.
-6. Never commit audio files, `data/index.pkl`, or anything in `.gitignore`. The data CSVs (`data/songs.csv`,
-   `data/holdout.csv`, `data/queries.csv`, `data/reels.csv`, `data/fetch_list.csv`, `data/fetch_log.csv`) and `results/` outputs currently describe a local
-   testing dataset: do not commit them until the human says the final dataset is ready.
+6. Never commit audio files, `data/index.pkl`, or anything in `.gitignore`. The dataset is final (2026-12-06):
+   the data CSVs (`data/songs.csv`, `data/holdout.csv`, `data/queries.csv`, `data/reels.csv`,
+   `data/fetch_list.csv`, `data/fetch_log.csv`) and `results/` outputs are committed. Do not add songs or fetch
+   more clips unless the human asks; audio and the index are shared as a zip (README, "Getting the dataset").
 7. Small commits, message prefixed with the module: `engine: ...`, `eval: ...`, `app: ...`.
    Before pushing: `git pull --rebase`.
 8. Run code from the repo root (`python -m eval.run_eval`, `streamlit run app/streamlit_app.py`).
