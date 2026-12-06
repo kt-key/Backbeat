@@ -37,26 +37,31 @@ spread out. A song's score = the most of its pairs whose offsets fit in one 0.5 
 | stage | idea | correct* | speed error (median) | time per 10 s clip |
 | --- | --- | --- | --- | --- |
 | 0 | plain Shazam: match the clip as it is | 97% at 1.0×, 0% at any other speed | — | 0.01 s |
-| 1 | for each of 56 speeds s (0.75-1.30): resample the clip back to normal speed, fingerprint, match | 98.3% | 0.00% (off-grid 0.34%) | 1.05 s |
+| 1 | for each of 56 speeds s (0.75-1.30): resample the clip back to normal speed, fingerprint, match | 98.3% (91.2%) | 0.00% (off-grid 0.34%) | 1.05 s |
 | 2 | fingerprint once; for each s move the peaks instead (frequency ÷ s, time × s) and re-hash | 96.1% | 0.00% (off-grid 0.27%) | 0.08 s |
 | 3 | stage 2, then a finer search (steps of 0.001) around the best speed, then one re-match at that speed | 98.6% | 0.08% (off-grid 0.08%) | 0.14 s |
 
-\* right song and speed within 1%, on clean 10 s clips of the 100 indexed songs at 14 speeds other than 1.0×
-(2,800 clips, including off-grid 0.873, 1.133 and 1.217). From `python -m eval.run_eval` + `eval.plots`
-(`results/summary.md`, local 100-song testing dataset, 2026-12-06).
+\* right song, on clean 10 s clips of the 100 indexed songs at 14 speeds other than 1.0× (2,800 clips, including
+off-grid 0.873, 1.133 and 1.217). In brackets: right song *and* speed within 1%, where that is lower; for stages 2
+and 3 every right song also had the speed within 1%. From `python -m eval.run_eval` + `eval.plots`
+(`results/summary.md`, final 100-song dataset, 2026-12-06; the bracketed number from `results/results.csv`).
+Over all 4,800 synthetic clips of indexed songs (noise, reverb and short clips included) stages 0-3 find the
+right song in 4.1% / 94.6% / 85.3% / 92.0%.
 
 Harder clips (stage 1 / stage 3): white noise at 0 dB SNR 74% / 43%; 3 s clips 80% / 59%; heavy reverb (room 0.9)
 83% / 89%; real Reels of indexed songs 74% / 79% (61 clips). Songs not in the index: 0 of 42 real uploads and
 ≤ 2 of 300 synthetic clips falsely matched at any stage.
 
 - **Stage 0** fails on sped-up clips because both the hash frequencies and the time gaps change with speed: at
-  1.02× and 1.03× it recognised 0 of 12 clips (1.01× still works, thanks to the tolerant hash).
-- **Stage 1** is the obvious fix and the slow baseline: one FFT per candidate speed. It always found the song, but
-  its speed is sometimes one grid step off: resampling shifts how the clip's 0.175 s frames line up with the song's
+  1.05× it recognised 0 of 200 clips, and 1 of 2,800 over all speeds other than 1.0× (during development, 0 of 12
+  at 1.02× and 1.03×; 1.01× still works, thanks to the tolerant hash).
+- **Stage 1** is the obvious fix and the slow baseline: one FFT per candidate speed. It finds the song most often
+  (98.3% of clean clips), but its speed is often one grid step off (right song and speed: 91.2%): resampling shifts how the clip's 0.175 s frames line up with the song's
   frames, and that alignment changes the score more than a 1% speed error does.
-- **Stage 2** needs no new FFT, so it is ~20× faster; and because the clip's own frames are kept, it is also more
-  accurate on speed. It finds fewer hashes per match (lower scores) because a sped-up clip's spectrogram picks
-  partly different peaks.
+- **Stage 2** needs no new FFT, so it is ~12× faster (0.08 s vs 1.05 s); and because the clip's own frames are
+  kept, it is also more accurate on speed (right song and speed 96.1% vs 91.2%). It finds fewer hashes per match
+  (lower scores) because a sped-up clip's spectrogram picks partly different peaks, so on hard clips (heavy noise,
+  3 s) it misses more songs than stage 1: 85.3% vs 94.6% over all synthetic clips.
 - **Stage 3** refines the speed between grid points, then re-matches by resampling at exactly that speed, which
   keeps many more hashes and gives a higher score. The plan was to read the speed off the slope of the matched
   points (Theil–Sen); measured, that slope is *less* precise than the 0.01 grid, because both time axes are in

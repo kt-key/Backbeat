@@ -1,8 +1,9 @@
 # Engine slide content (from Person A, for Person C's deck)
 
-One slide per item below: title, on-slide text (short), a suggested visual, and speaker notes. All numbers are
-from the 4 development songs (`EXPERIMENTS.md`, 2026-12-05) and are **provisional**. Replace them with Person B's
-`results/summary.md` numbers once the full evaluation has run, and check every number against that file.
+One slide per item below: title, on-slide text (short), a suggested visual, and speaker notes. Numbers are from
+the final dataset's evaluation (100 indexed + 30 holdout songs, `results/summary.md`, 2026-12-06). "Clean clips" =
+the 2,800 clean 10 s clips at the 14 speeds other than 1.0×. Numbers marked *(results.csv)* are not in
+summary.md; they were counted from `results/results.csv`. Development-only numbers (4 songs) are marked as such.
 
 ---
 
@@ -11,11 +12,11 @@ from the 4 development songs (`EXPERIMENTS.md`, 2026-12-05) and are **provisiona
 **On slide**
 - Shazam matches "fingerprints": pairs of spectrogram peaks (frequency 1, frequency 2, time gap)
 - Speeding a song up by s multiplies every frequency by s and divides every time gap by s
-- So almost every fingerprint changes: at 1.02× plain Shazam recognised 0 of 12 clips
+- So almost every fingerprint changes: at 1.05× plain Shazam recognised 0 of 200 clips
 
 **Visual:** the same spectrogram peaks at 1.0× and 1.25× (C's spectrogram view), one hash pair drawn on both.
 
-**Notes:** our engine's Stage 0 is exactly this method, with abracadabra's two bugs fixed. 100% at normal speed.
+**Notes:** our engine's Stage 0 is exactly this method, with abracadabra's two bugs fixed. 97% at normal speed, 1 of 2,800 clean clips at any other speed.
 
 ---
 
@@ -23,8 +24,8 @@ from the 4 development songs (`EXPERIMENTS.md`, 2026-12-05) and are **provisiona
 
 **On slide**
 - For each of 56 speeds from 0.75× to 1.30×: slow the clip back down, fingerprint it again, match
-- Finds the song: 100% of clips; right song *and* speed within 1%: 91%
-- Slow: 56 spectrograms per clip, 0.84 s for a 10 s clip
+- Finds the song: 98.3% of clean clips; right song *and* speed within 1%: 91.2% *(results.csv)*
+- Slow: 56 spectrograms per clip, 1.05 s for a 10 s clip
 
 **Visual:** speed curve (`speed_scores`): score against candidate speed, peak at the true speed.
 
@@ -37,13 +38,14 @@ the song's frames, and that changes the score more than a 1% speed error does.
 
 **On slide**
 - Fingerprint the clip once; for each speed s, move its peaks: frequency ÷ s, time × s
-- No new spectrogram per speed: 0.04 s per clip, ~20× faster than Stage 1
-- And more accurate: 95% right song and speed (Stage 1: 91%)
+- No new spectrogram per speed: 0.08 s per clip, ~12× faster than Stage 1
+- And more exact on speed: 96.1% right song and speed (Stage 1: 91.2%)
 
 **Visual:** the clip's peaks before and after warping by 1/1.25, laid over the song's peaks.
 
 **Notes:** scores are lower than in Stage 1 (fewer peaks coincide exactly, because a sped-up clip's spectrogram
-picks partly different peaks), but the right song still wins clearly.
+picks partly different peaks). On clean clips the right song still wins clearly; on hard clips (heavy noise, 3 s)
+the lower scores cost songs: 85.3% vs Stage 1's 94.6% over all synthetic clips. Stage 3 wins most of that back.
 
 ---
 
@@ -52,7 +54,7 @@ picks partly different peaks), but the right song still wins clearly.
 **On slide**
 - Speeds between grid steps (e.g. 0.873×) are up to 0.5% off: at 5 kHz that is 25 Hz, enough to change the hash
 - A speed change multiplies *both* frequencies of a pair by the same number, so **f2 / f1 never changes**
-- Hash = (anchor frequency on a log scale, ratio f2/f1, time gap): off-grid clips 6/16 → 16/16 correct
+- Hash = (anchor frequency on a log scale, ratio f2/f1, time gap): off-grid clips 6/16 → 16/16 correct (4 development songs)
 
 **Visual:** two peaks at 1 kHz and 1.5 kHz → at 1.25×: 1.25 kHz and 1.875 kHz; ratio 1.5 in both.
 
@@ -66,7 +68,7 @@ tones (mostly below 2 kHz) but not on real music, whose median peak is at 5 kHz.
 **On slide**
 - Search finer speeds (steps of 0.001) around Stage 2's answer, then re-match once at exactly that speed
 - Speed error: median 0.08% (Stage 2: limited by the 0.01 grid)
-- Correct: 97%, at 0.09 s per clip
+- Correct: 98.6% of clean clips (every one with the speed within 1%), at 0.14 s per clip
 
 **Visual:** matched points (clip time vs song time) with the fitted line; its slope is the speed (C's scatter).
 
@@ -76,16 +78,17 @@ search is cheap because Stage 2 already has the peaks.
 
 ---
 
-## 6. Results (placeholder until B's evaluation)
+## 6. Results
 
-| stage | correct (song + speed within 1%) | speed error median | time per 10 s clip |
-| --- | --- | --- | --- |
-| 0 plain Shazam | 12% (100% at 1.0×) | — | 0.01 s |
-| 1 resample every speed | 91% | 0.00% | 0.84 s |
-| 2 warp peaks | 95% | 0.00% | 0.04 s |
-| 3 refine | 97% | 0.08% | 0.09 s |
+| stage | right song, clean clips | song + speed within 1% *(results.csv)* | right song, all 4,800 synthetic | speed error median | time per 10 s clip |
+| --- | --- | --- | --- | --- | --- |
+| 0 plain Shazam | 0.0% (97% at 1.0×) | 0.0% | 4.1% | — | 0.01 s |
+| 1 resample every speed | 98.3% | 91.2% | 94.6% | 0.00% | 1.05 s |
+| 2 warp peaks | 96.1% | 96.1% | 85.3% | 0.00% | 0.08 s |
+| 3 refine | 98.6% | 98.6% | 92.0% | 0.08% | 0.14 s |
 
-Songs not in the index: ≤ 3% false matches (thresholds: score ≥ 10 and confidence ≥ 0.5).
+Real Reels of indexed songs (61): 0.0% / 73.8% / 68.9% / 78.7%. Songs not in the index: stage 3 matched 1 of 342
+clips falsely (0.3%), and none of the 42 real uploads (thresholds: score ≥ 10 and confidence ≥ 0.5).
 
 ---
 

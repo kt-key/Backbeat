@@ -5,15 +5,15 @@ Read this first in every session; update it at the end. Design: `DESIGN.md`. Why
 ## Status
 **Current phase:** 0-7 done; **real engine live** (`engine/search.py`, `USING_STUB = False`), merged into `main`
 (PR #3). Development now on Linux (`.venv/bin/python`, ffmpeg from the system package manager).
-Local testing dataset (not committed): 100 songs in `data/songs.csv`, 30 holdout in `data/holdout.csv`, 103 real
+**Final dataset** (CSVs committed 2026-12-06): 100 songs in `data/songs.csv`, 30 holdout in `data/holdout.csv`, 103 real
 clips in `data/reels.csv` (61 of indexed songs, 42 of holdout songs). `data/index.pkl` = 100-song build
 (2026-12-06, 1.54 M hashes). Thresholds MIN_SCORE 10 / MIN_CONFIDENCE 0.5 confirmed on real holdout songs (ADR-18).
 Full evaluation done: `results/results.csv` (all clips x stages 0-3), `results/summary.md`, `results/figures/`;
 engine numbers in `README.md` and EXPERIMENTS 2026-12-06.
-**Next step:** when the human declares the final song list: add songs / clips, `python -m engine.build`,
-`python -m data.make_queries`, `python -m data.add_reels`, `python -m eval.run_eval --fresh`, `python -m eval.plots`,
-recheck `app/demo_clips/README.md`, then commit the data CSVs and `results/`. `docs/SLIDES.md` still holds the
-4-song numbers: update it from `results/summary.md` with the slides (C4).
+The final song list is the one the index and results were built from, so no rebuild or rerun is needed.
+`README.md` and `docs/SLIDES.md` carry the final numbers. Audio + `index.pkl` are shared as a zip (repo README).
+**Next step:** none required for the engine. Rebuild (`python -m engine.build`) only after a fingerprint-settings
+change; then rerun the evaluation and recheck every number in `README.md`, `docs/SLIDES.md`, `slides/outline.md`.
 Optional: stage 3 falls back to stage 1 when its score is low (better in heavy noise / 3 s clips; EXPERIMENTS).
 
 ## Phases
@@ -45,14 +45,13 @@ Optional: stage 3 falls back to stage 1 when its score is low (better in heavy n
       `engine/README.md` (viva notes), `docs/SLIDES.md` (stage slides for Person C).
 
 ## Blockers and dependencies
-- Final song list: a local testing set (100 + 30 holdout) is in use; the final list is still to come.
+- ~~Final song list~~: the 100 + 30 holdout set was declared final on 2026-12-06.
 - ~~Holdout clips from Person B~~: generated (`h*-holdout-*` rows in `data/queries.csv`).
 - ffmpeg must be on PATH (`load_audio` decodes mp3 with it; without it pydub warns "Couldn't find ffmpeg" and
   `build_index` stops with `FileNotFoundError`). Linux: install it with the package manager.
-- `data/index.pkl` (100-song build) exists locally only; rebuild with `.venv/bin/python -m engine.build` after any
+- `data/index.pkl` (100-song build) is not committed (shared in the dataset zip); rebuild with `.venv/bin/python -m engine.build` after any
   fingerprint-settings change or new song list.
-- When the final song list arrives: rebuild, rerun `python -m engine.tools.tune --holdout` and recheck the
-  thresholds (more songs → higher scores for songs that are not in the index, ADR-16/18).
+- ~~Final retune~~: thresholds confirmed on the final list's 30 real holdout songs (ADR-18).
 
 ## Messages to send the team
 - On push: real engine is live; download `index.pkl` from Drive into `data/`; without it every result is
@@ -93,3 +92,6 @@ Optional: stage 3 falls back to stage 1 when its score is low (better in heavy n
 - 2026-12-06: index rebuilt on 100 songs (14 s); `tune --holdout` (new) confirmed thresholds on 30 real holdout
   songs; full evaluation of 5,203 clips x 4 stages; stage 1 vs 3 trade-off and "no wrong answers" recorded
   (EXPERIMENTS); README numbers replaced; demo clips rechecked.
+- 2026-12-06: dataset declared final (no rebuild needed: same list). README: "correct" footnote fixed (it is right
+  song; stage 1's right song *and* speed is 91.2%), stage 2 speed-up ~12× (was ~20× from the 4-song bench).
+  `docs/SLIDES.md` moved from the 4-song numbers to the final `results/summary.md` numbers.
