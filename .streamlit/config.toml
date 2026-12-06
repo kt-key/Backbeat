@@ -1,0 +1,56 @@
+# Streamlit settings for the demo app (app/DESIGN.md). Streamlit reads this file when the app is started
+# from the repo root:  streamlit run app/streamlit_app.py
+# Colours are the Hallmark "Console" theme, graphite colourway; keep them in step with app/theme.py.
+
+[server]
+enableStaticServing = true          # serves app/static/ (the bundled fonts) at app/static/...
+
+[client]
+toolbarMode = "minimal"             # no "Deploy" button or developer menu during the demo
+
+[theme]
+base = "dark"
+primaryColor = "#f7b83d"            # amber: what the person controls (selected mode, active tab, focus)
+backgroundColor = "#0d1013"         # graphite ground
+secondaryBackgroundColor = "#15191c"
+textColor = "#eceff2"
+borderColor = "#2d3135"
+showWidgetBorder = true
+linkColor = "#f7b83d"
+baseRadius = "10px"
+buttonRadius = "6px"
+baseFontSize = 16
+font = "Host Grotesk, ui-sans-serif, system-ui, sans-serif"
+headingFont = "Host Grotesk, ui-sans-serif, system-ui, sans-serif"
+codeFont = "Atkinson Hyperlegible Mono, ui-monospace, monospace"
+headingFontWeights = 500
+headingFontSizes = ["2rem", "1.375rem", "1.125rem"]
+blueColor = "#6ebcfc"               # cool: what the instrument measured
+blueBackgroundColor = "#142e43"
+greenColor = "#61cb7c"
+greenBackgroundColor = "#162519"
+redColor = "#f66d67"
+redBackgroundColor = "#2f1a18"
+yellowColor = "#f7b83d"
+yellowBackgroundColor = "#38280a"
+grayColor = "#9da2a8"
+
+[[theme.fontFaces]]
+family = "Host Grotesk"
+url = "app/static/fonts/HostGrotesk-Regular.ttf"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Host Grotesk"
+url = "app/static/fonts/HostGrotesk-Medium.ttf"
+weight = 500
+
+[[theme.fontFaces]]
+family = "Atkinson Hyperlegible Mono"
+url = "app/static/fonts/AtkinsonHyperlegibleMono-Regular.ttf"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Atkinson Hyperlegible Mono"
+url = "app/static/fonts/AtkinsonHyperlegibleMono-Medium.ttf"
+weight = 500
