@@ -8,17 +8,25 @@ when the real engine arrives.
 
 | Task | Code | Still to do |
 | --- | --- | --- |
-| B1 Songs | - | team: final `data/songs.csv` and `data/holdout.csv`, audio on Drive |
-| B2 Synthetic clips | done (`data/make_queries.py`) | 5-song check on real songs, full run, commit `data/queries.csv` |
-| B3 Real clips | done (`data/add_reels.py`, `data/reels.csv`) | team: collect and label clips |
-| B4 Evaluation runner | done (`eval/run_eval.py`) | run with the real engine, commit `results/results.csv` |
+| B1 Songs | local testing set: 30 songs in `data/songs.csv`, 10 in `data/holdout.csv`, audio in `data/songs/` | final song list; commit the CSVs only then |
+| B2 Synthetic clips | done: full run, 1,540 clips (30 songs x 48 + 10 holdout songs x 10) in `data/queries.csv` (local testing set) | regenerate and commit once the song list is final |
+| B3 Real clips | done: 18 reel clips labelled in `data/reels.csv` (16 indexed, 2 holdout), speeds measured with `data/measure_speed.py`, registered | phone re-recordings (~10); check by ear the clips flagged in `notes` |
+| B4 Evaluation runner | done (`eval/run_eval.py`) | the current `results/results.csv` is **stub** rows only: rebuild the index on the 30 songs (`python -m engine.build`), rerun with `--fresh`; commit with the final dataset |
 | B5 Graphs | done (`eval/plots.py`) | run on real results, check titles, commit figures + `results/summary.md` |
+
+Two real clips (`satranga_slowed_reverb`, `tujhe_kitna_chahne_lage_slowed_reverb`) are time-stretched
+(tempo changed, pitch kept), which is outside the contract's speed model; expect the engine to miss them and
+report them separately on the slides.
+
+The data CSVs and `results/` currently hold a **local testing dataset**: do not commit them until the
+final dataset is ready.
 
 Order once the real engine and songs exist (all from the repo root):
 
 ```bash
 python -m data.make_queries --songs 5        # quick check: listen to a few clips in data/queries/
 python -m data.make_queries                  # full set
+python -m data.measure_speed --write         # measure approx_speed of the real clips
 python -m data.add_reels                     # after filling data/reels.csv
 python -m eval.run_eval --stages 0 2 3       # everything
 python -m eval.run_eval --stages 1 --limit 300   # stage 1 is slow: fixed subset
@@ -36,6 +44,7 @@ Never commit `results.csv` / figures made by the stub, or anything in `results/s
 | `data/holdout.csv` | the 10 never-indexed songs, same columns as songs.csv (audio in `data/songs/`, e.g. `h01.mp3`) |
 | `data/add_reels.py` | registers hand-labelled real clips from `data/reels/` into `data/queries.csv` |
 | `data/reels.csv` | labels for the real clips: `filename, song_id, approx_speed, source, notes` (committed; audio is not) |
+| `data/measure_speed.py` | measures each real clip's speed against its original song by chroma matching (engine-independent), `--write` stores it in `data/reels.csv`, `--validate N` checks the method on synthetic clips |
 | `eval/__init__.py` | empty |
 | `eval/run_eval.py` | runs `recognise` over queries x stages, writes `results/results.csv` |
 | `eval/plots.py` | reads results.csv, writes PNGs to `results/figures/` |
@@ -74,6 +83,10 @@ Never commit `results.csv` / figures made by the stub, or anything in `results/s
 - **As built:** labels go in `data/reels.csv` (instructions at the top of `data/add_reels.py`). All labels
   are checked before anything is written; `query_id` = `<source>-<file name>`, so ids stay stable.
   Re-running replaces reel/phone rows and keeps synthetic rows.
+  Speeds labelled "by ear" were replaced by `data/measure_speed.py`: chroma (12 note strengths per frame)
+  of the clip, un-sped at each candidate speed, slid along the original's chroma; best mean cosine similarity
+  wins (0.01 grid, then 0.002). Scores below 0.85 are flagged for a listen. It also tries a tempo-only undo
+  and flags time-stretched uploads. Holdout clips (song_id -1) are compared with every holdout song.
 
 ### B4. Evaluation runner — `python -m eval.run_eval --stages 0 1 2 3` (~1.5 h)
 - Load the index once; `multiprocessing.Pool` over queries; one results row per (query, stage).
