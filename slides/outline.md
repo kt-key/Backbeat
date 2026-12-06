@@ -15,7 +15,7 @@ end says where each one comes from. Before the final deck, search it for `{{` an
 Shazam-style fingerprinting is fast and robust, but the sped-up and slowed edits that dominate Reels and
 Shorts break it completely, because a speed change moves every peak in both time and frequency, so every
 hash changes. We keep the Shazam method and add a speed search: try the clip at many speeds, find the
-one where the fingerprints line up again, and read the exact speed from the slope of the matches.
+one where the fingerprints line up again, then refine it to a fraction of a percent.
 We make that search fast by warping the peaks instead of the audio. Result: `{{acc_stage3}}` accuracy on
 edited clips where plain matching gets `{{acc_stage0}}`, and the app tells you the speed too.
 
@@ -109,16 +109,22 @@ frame → frame × s. Fingerprint once, re-hash 56 times. Numbers: same answers 
 `{{stage2_agree_pct}}` of clips, `{{speedup_stage2}}`x faster.
 
 **Notes (60 s, A writes the final text):** A speed change only scales the two axes, so we can apply the
-inverse scaling to the peaks we already found instead of recomputing the spectrogram. Peaks are stored as
-whole-number grid positions so that the warped peaks snap back onto the same grid as the index.
+inverse scaling to the peaks we already found instead of recomputing the spectrogram. It is also more exact
+on speed than stage 1, because the clip keeps its own spectrogram frames. What makes warped peaks still hit
+the index is the speed-tolerant hash (`engine/docs/SLIDES.md` §4): a speed change scales both frequencies of a
+peak pair by the same factor, so their ratio f2/f1 does not change.
 
-### 9. Stage 3: the slope is the speed
-**On slide:** the app's match scatter: clip time vs song time, points on a line, "slope = 1.25".
+### 9. Stage 3: refine the speed
+**On slide:** "search speeds 0.001 apart around stage 2's answer, then re-match once at that speed", and
+the app's match scatter (clip time vs song time, points on a line whose slope is the speed).
 Formula: song_time = speed × clip_time + start.
 
-**Notes (60 s, A writes the final text):** The grid only gives the speed to 0.01. The matched points of
-the winning song lie on a straight line, and its slope is the exact speed. We fit it robustly
-(Theil–Sen, ignores stray matches), then match once more at that speed to raise the score.
+**Notes (60 s, A's text in `engine/docs/SLIDES.md` §5):** The grid only gives the speed to 0.01. Stage 3
+repeats the peak warping on a ten-times finer grid around stage 2's answer (cheap: the peaks already
+exist), then resamples the clip at exactly that speed and matches once more, which keeps many more hashes
+and raises the score. We first planned to fit a line through the matched points (Theil–Sen) and read the
+slope; measured, that was less precise than the grid itself, because both time axes come in 0.175 s
+frames. The scatter still shows that the matches lie on a line whose slope is the speed.
 Example: an off-grid clip at 0.873x is found at 0.87 by stage 2 and `{{speed_0873_stage3}}` by stage 3.
 
 ### 10. Results: the build-up
@@ -158,7 +164,7 @@ immediately; do not debug on stage.
 | | Shazam (Wang 2003) | Panako (Six & Leman 2014) | Ours |
 | --- | --- | --- | --- |
 | Handles speed change | No | Yes (speed-invariant hashes) | Yes (speed search) |
-| Reports the speed | No | Yes | Yes, refined from the slope |
+| Reports the speed | No | Yes | Yes, refined to 0.001 |
 | Hash | peak pairs | peak triplets | peak pairs (unchanged) |
 
 **Notes (45 s):** Panako takes the other route: hashes built from three peaks using ratios that do not

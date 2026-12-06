@@ -3,6 +3,15 @@
 Goal: a Streamlit demo that uses only the public engine API, plus the slide deck and pitch.
 Build against the stub engine from the first hour; nothing should change when the real engine arrives.
 
+## Status
+
+| Task | Code | Still to do |
+| --- | --- | --- |
+| C1 Skeleton | done (`app/streamlit_app.py`) | - |
+| C2 Result views | done (`app/plots.py`; clips under 1 s are rejected) | - |
+| C3 Real engine | the real engine is live on `main` (stub banner gone) | needs `data/index.pkl` (else every clip is "No match"); test 3-4 real clips from `data/reels/`; write `app/demo_clips/README.md` |
+| C4 Slides | outline done (`slides/outline.md`), stage slides aligned with `engine/docs/SLIDES.md` | fill `{{numbers}}` from `results/summary.md` once B's real run exists; build the deck; record the backup video |
+
 ## Files to create
 
 | File | Contents |
