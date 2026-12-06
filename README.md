@@ -26,8 +26,8 @@ Once the index exists, `pytest` also runs `test_real_roundtrip`, which decodes a
 
 | Module | State |
 | --- | --- |
-| Engine (A) | Real engine live on `main` (stages 0-3, `USING_STUB = False`). Index built locally on the 30-song test set; 14/16 real Reels recognised. Thresholds provisional (tuned on 4 songs). See `engine/README.md`, `engine/docs/PROGRESS.md` |
-| Data + eval (B) | Generator, real-clip registration, speed measurement, eval runner and plots written. Local testing dataset (30 + 10 holdout songs, 18 real clips) in use, not committed. Real evaluation not run yet. See `eval/TASKS.md` |
+| Engine (A) | Real engine live on `main` (stages 0-3, `USING_STUB = False`). Last checked on the earlier 30-song index (14/16 real Reels recognised); the index must be rebuilt for the 100-song dataset. Thresholds provisional (tuned on 4 songs). See `engine/README.md`, `engine/docs/PROGRESS.md` |
+| Data + eval (B) | Generator, YouTube fetcher, real-clip registration, speed measurement, eval runner and plots written. Local testing dataset (100 indexed + 30 holdout songs, 60 real clips) in use, not committed. Synthetic clips not yet regenerated for 100 songs; real evaluation not run yet. See `eval/TASKS.md` |
 | App + slides (C) | App complete on the public API; slide outline written with `{{placeholders}}` until `results/summary.md` exists. See `app/TASKS.md` |
 
 ## Layout
