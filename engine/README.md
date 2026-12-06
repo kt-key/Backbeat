@@ -42,8 +42,8 @@ spread out. A song's score = the most of its pairs whose offsets fit in one 0.5 
 | 3 | stage 2, then a finer search (steps of 0.001) around the best speed, then one re-match at that speed | 97% | 0.08% (p90 0.18%) | 0.09 s |
 
 \* right song and speed within 1%, 96 clips of the 4 development songs at 8 speeds including off-grid 0.873,
-1.133 and 1.217 (`engine/docs/EXPERIMENTS.md`, 2026-12-05). Provisional: the final 30-song list exists, but the
-index has not been rebuilt and re-measured on it yet; final numbers come from `results/summary.md`.
+1.133 and 1.217 (`engine/docs/EXPERIMENTS.md`, 2026-12-05). Provisional: the local dataset now has 100 songs, but
+the index has not been rebuilt and re-measured on it yet; final numbers come from `results/summary.md`.
 
 - **Stage 0** fails on sped-up clips because both the hash frequencies and the time gaps change with speed: at
   1.02× and 1.03× it recognised 0 of 12 clips (1.01× still works, thanks to the tolerant hash).
@@ -77,7 +77,7 @@ index has not been rebuilt and re-measured on it yet; final numbers come from `r
 
 ## Known limits
 
-- Tuned on 4 songs. With the 30-song index, songs that are not in the index will score higher by chance: rerun
+- Tuned on 4 songs. With the 100-song index, songs that are not in the index will score higher by chance: rerun
   `engine.tools.bench --unknown` and `engine.tools.tune`, and retune `MIN_SCORE` / `MIN_CONFIDENCE` (ADR-18).
 - A clip's score depends on how its frames line up with the song's (up to 8× between best and worst case). A
   smaller hop would reduce that but makes the index 3-13× larger (EXPERIMENTS, "frame phase").
