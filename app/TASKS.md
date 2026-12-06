@@ -9,7 +9,7 @@ Build against the stub engine from the first hour; nothing should change when th
 | --- | --- | --- |
 | C1 Skeleton | done (`app/streamlit_app.py`) | - |
 | C2 Result views | done (`app/plots.py`; clips under 1 s are rejected) | - |
-| C3 Real engine | live; demo clips chosen in `app/demo_clips/README.md` on the earlier 30-song index | recheck the demo clips after the 100-song rebuild; record a live-mic demo clip |
+| C3 Real engine | live; demo clips rechecked on the 100-song index (all right at stage 3, confidence 0.80-0.91; `app/demo_clips/README.md`); app loads headless without errors | record a live-mic demo clip (in the room) |
 | C4 Slides | outline done (`slides/outline.md`), stage slides aligned with `engine/docs/SLIDES.md` | fill `{{numbers}}` from `results/summary.md` once B's real run exists; build the deck; record the backup video |
 
 ## Files to create
