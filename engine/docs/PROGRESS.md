@@ -6,10 +6,11 @@ Read this first in every session; update it at the end. Design: `DESIGN.md`. Why
 **Current phase:** 0-7 committed locally; **real engine live** (`engine/search.py`, `USING_STUB = False`).
 `test_real_roundtrip` passes. **Pushed and merged** into `main` (PR #3, 2026-12-06): the whole team is on the
 real engine.
-**Next step (unblocked):** a local testing dataset now exists (not committed) (30 songs in `data/songs.csv`, 10 holdout in
-`data/holdout.csv`, 100 holdout clips + 18 real Reels in `data/queries.csv`). Rebuild the index on the 30 songs
-(`python -m engine.build`), upload it to Drive, rerun bench / `--unknown` / `engine.tools.tune`, retune thresholds
-(ADR-18), then update README / SLIDES numbers from B's `results/summary.md`.
+A local testing dataset exists (not committed): 30 songs in `data/songs.csv`, 10 holdout in `data/holdout.csv`,
+1,540 synthetic clips + 18 real Reels in `data/queries.csv`. `data/index.pkl` is built on the 30 songs (2026-12-06,
+449,253 hashes, 6.9 s); pytest 54 passed, 0 skipped. Real-Reel smoke test: EXPERIMENTS 2026-12-06.
+**Next step:** rerun bench / `--unknown` / `engine.tools.tune` on the 30 songs, retune thresholds (ADR-18), then
+update README / SLIDES numbers from `results/summary.md`.
 Build the index with `python -m engine.build`; measure with `python -m engine.tools.bench`.
 
 ## Phases
@@ -46,7 +47,7 @@ Build the index with `python -m engine.build`; measure with `python -m engine.to
 - ffmpeg: a VS Code terminal opened before the winget install does not see it (pydub "Couldn't find ffmpeg",
   then `FileNotFoundError` in `build_index`). Restart VS Code, or in PowerShell refresh PATH for the session:
   `$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')`.
-- `data/index.pkl` is not on this machine; it must be rebuilt for the 30 songs; rebuild with `.venv\Scripts\python -m engine.build` after any
+- `data/index.pkl` (30 songs) exists locally only; rebuild with `.venv\Scripts\python -m engine.build` after any
   fingerprint-settings change or new song list. Upload to Drive together with the push.
 - When the 30-50 song list arrives: rebuild, rerun `python -m engine.tools.bench` and `--unknown`, recheck
   MIN_SCORE (more songs → higher scores for songs that are not in the index, ADR-16).
@@ -83,3 +84,5 @@ Build the index with `python -m engine.build`; measure with `python -m engine.to
   0.12 / 0.91 / 0.95 / 0.97 for stages 0-3; false matches on unknown songs 0 / 2 / 0 / 3%.
 - 2026-12-06: engine merged into `main` (PR #3). a local 30-song testing set, holdout list and clips exist; final
   rebuild + retune (ADR-18) is the next step. Slide outline (C) updated to the ADR-17 Stage 3 wording.
+- 2026-12-06: index rebuilt on the 30-song local test set; pytest 54 passed. Stage 3 on the 18 real Reels: 14/16
+  indexed clips right song, 2/2 holdout clips rejected (EXPERIMENTS).

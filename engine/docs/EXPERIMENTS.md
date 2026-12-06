@@ -14,6 +14,36 @@ data used, numbers, conclusion. Numbers here feed `engine/README.md` and the sli
 
 ## Results
 
+### 2026-12-06: Stage 3 on 18 real Reels (30-song local test index)
+
+Settings unchanged from Phase 7 (MIN_SCORE 10, MIN_CONFIDENCE 0.5). Index: 30 songs, 449,253 hashes. Clips: full
+`data/reels/` uploads; labels from `data/measure_speed.py` (chroma match, engine-independent).
+
+| clip | label (song @ speed) | stage 3 | score / conf |
+| --- | --- | --- | --- |
+| kesariya_sped_up | 1 @ 1.198 | 1 @ 1.202 | 94 / 0.88 |
+| pasoori_sped_up | 16 @ 1.208 | 16 @ 1.207 | 64 / 0.91 |
+| ranjha_slowed_reverb | 29 @ 0.848 | 29 @ 0.851 | 65 / 0.89 |
+| apna_bana_le_slowed_reverb | 2 @ 0.898 | 2 @ 0.901 | 61 / 0.87 |
+| channa_mereya_slowed_reverb | 24 @ 0.898 | 24 @ 0.899 | 55 / 0.85 |
+| pasoori_ali_sethi_shae_gill_slowed_reverb | 16 @ 0.798 | 16 @ 0.795 | 55 / 0.89 |
+| excuses_ap_dhillon_slowed_reverb | 14 @ 0.900 | 14 @ 0.899 | 45 / 0.84 |
+| heeriye_..._sped_up | 9 @ 1.284 | 9 @ 1.284 | 37 / 0.84 |
+| raataan_lambiyan_slowed_reverb | 5 @ 0.898 | 5 @ 0.900 | 26 / 0.54 |
+| maan_meri_jaan_sped_up | 27 @ 1.112 | 27 @ 1.120 | 25 / 0.68 |
+| agar_tum_saath_ho_slowed_reverb | 23 @ 0.876 | 23 @ 0.878 | 23 / 0.65 |
+| kesariya_slowed_reverb | 1 @ 0.938 (label doubtful) | 1 @ 0.964 | 21 / 0.67 |
+| tum_hi_ho_slowed_reverb | 3 @ 0.822 | 3 @ 0.819 | 18 / 0.67 |
+| satranga_slowed_reverb | 7 @ 0.89 time-stretched | 7 @ 1.010 | 29 / 0.76 |
+| chaleya_sped_up | 4 @ 1.102 | No match (4? @ 0.947) | 12 / 0.17 |
+| srivalli_slowed_reverb | 17 @ 0.852 | No match | 6 / 0.00 |
+| tujhe_kitna_chahne_lage (holdout) | -1 | No match | 7 / 0.00 |
+| hawayein (holdout) | -1 | No match | 9 / 0.00 |
+
+Right song: 14/16 indexed clips; speed within 1% of the label on 11 of them (excluding satranga, time-stretched,
+and kesariya_slowed, whose label is doubtful). Holdout: 0/2 false matches. Two misses are low scores, not wrong
+songs. Not a substitute for `eval.run_eval`.
+
 ### 2026-12-05: Decision thresholds (Phase 7, provisional)
 `python -m engine.tools.tune --stages 2 3 --clips 5 --seed 1` and `--seed 2`: 160 known clips (4 songs × 8 speeds ×
 5) and 128 leave-one-out clips per stage. Cell = known correct / unknown false-match rate.
