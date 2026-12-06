@@ -2,3 +2,100 @@ song_id,title,film,language,year,filename
 1,Kesariya,Brahmastra,Hindi,2022,001.mp3
 2,Apna Bana Le,Bhediya,Hindi,2022,002.mp3
 3,Tum Hi Ho,Aashiqui 2,Hindi,2013,003.mp3
+4,Chaleya,Jawan,Hindi,2023,004.mp3
+5,Raataan Lambiyan,Shershaah,Hindi,2021,005.mp3
+6,Tere Vaaste,Zara Hatke Zara Bachke,Hindi,2023,006.mp3
+7,Satranga,Animal,Hindi,2023,007.mp3
+8,Pehle Bhi Main,Animal,Hindi,2023,008.mp3
+9,Heeriye,Single (Jasleen Royal),Hindi,2023,009.mp3
+10,O Maahi,Dunki,Hindi,2023,010.mp3
+11,Tum Kya Mile,Rocky Aur Rani Kii Prem Kahaani,Hindi,2023,011.mp3
+12,Phir Aur Kya Chahiye,Zara Hatke Zara Bachke,Hindi,2023,012.mp3
+13,Kahani Suno 2.0,Single (Kaifi Khalil),Urdu,2022,013.mp3
+14,Excuses,Single (AP Dhillon),Punjabi,2020,014.mp3
+15,Brown Munde,Single (AP Dhillon),Punjabi,2020,015.mp3
+16,Pasoori,Coke Studio Pakistan,Punjabi,2022,016.mp3
+17,Srivalli,Pushpa: The Rise,Hindi,2021,017.mp3
+18,Naatu Naatu,RRR,Telugu,2022,018.mp3
+19,Arabic Kuthu,Beast,Tamil,2022,019.mp3
+20,Kaavaalaa,Jailer,Tamil,2023,020.mp3
+21,Butta Bomma,Ala Vaikunthapurramuloo,Telugu,2020,021.mp3
+22,Rowdy Baby,Maari 2,Tamil,2018,022.mp3
+23,Agar Tum Saath Ho,Tamasha,Hindi,2015,023.mp3
+24,Channa Mereya,Ae Dil Hai Mushkil,Hindi,2016,024.mp3
+25,Shayad,Love Aaj Kal,Hindi,2020,025.mp3
+26,Kun Faya Kun,Rockstar,Hindi,2011,026.mp3
+27,Maan Meri Jaan,Single (King),Hindi,2022,027.mp3
+28,Jhoome Jo Pathaan,Pathaan,Hindi,2023,028.mp3
+29,Ranjha,Shershaah,Hindi,2021,029.mp3
+30,Akhiyaan Gulaab,Teri Baaton Mein Aisa Uljha Jiya,Hindi,2024,030.mp3
+31,Tum Se Hi,Jab We Met,Hindi,2007,031.mp3
+32,Kabira,Yeh Jawaani Hai Deewani,Hindi,2013,032.mp3
+33,Ilahi,Yeh Jawaani Hai Deewani,Hindi,2013,033.mp3
+34,Tera Hone Laga Hoon,Ajab Prem Ki Ghazab Kahani,Hindi,2009,034.mp3
+35,Pee Loon,Once Upon a Time in Mumbaai,Hindi,2010,035.mp3
+36,Tum Mile,Tum Mile,Hindi,2009,036.mp3
+37,Kaise Hua,Kabir Singh,Hindi,2019,037.mp3
+38,Bekhayali,Kabir Singh,Hindi,2019,038.mp3
+39,Mann Mera,Table No. 21,Hindi,2013,039.mp3
+40,Dil Diyan Gallan,Tiger Zinda Hai,Hindi,2017,040.mp3
+41,Hawa Banke,Single (Darshan Raval),Hindi,2019,041.mp3
+42,Tu Aake Dekhle,Single (King),Hindi,2020,042.mp3
+43,Sajni,Laapataa Ladies,Hindi,2024,043.mp3
+44,Tauba Tauba,Bad Newz,Punjabi,2024,044.mp3
+45,Aaj Ki Raat,Stree 2,Hindi,2024,045.mp3
+46,Husn,Single (Anuv Jain),Hindi,2023,046.mp3
+47,Baarishein,Single (Anuv Jain),Hindi,2022,047.mp3
+48,Jo Tum Mere Ho,Single (Anuv Jain),Hindi,2024,048.mp3
+49,Ishq,Single (Faheem Abdullah),Urdu,2023,049.mp3
+50,Khalasi,Coke Studio Bharat,Gujarati,2023,050.mp3
+51,Admirin' You,Single (Karan Aujla),Punjabi,2023,051.mp3
+52,Softly,Single (Karan Aujla),Punjabi,2023,052.mp3
+53,Lover,Single (Diljit Dosanjh),Punjabi,2021,053.mp3
+54,Born To Shine,G.O.A.T.,Punjabi,2020,054.mp3
+55,With You,Single (AP Dhillon),Punjabi,2023,055.mp3
+56,Summer High,Single (AP Dhillon),Punjabi,2022,056.mp3
+57,Lehanga,Single (Jass Manak),Punjabi,2019,057.mp3
+58,Laung Laachi,Laung Laachi,Punjabi,2018,058.mp3
+59,Daru Badnaam,Single (Kamal Kahlon),Punjabi,2018,059.mp3
+60,Kya Loge Tum,Single (B Praak),Hindi,2020,060.mp3
+61,Mann Bharryaa 2.0,Shershaah,Hindi,2021,061.mp3
+62,Ve Haniya,Single (Danny),Punjabi,2024,062.mp3
+63,Apna Time Aayega,Gully Boy,Hindi,2019,063.mp3
+64,Malhari,Bajirao Mastani,Hindi,2015,064.mp3
+65,Ghoomar,Padmaavat,Hindi,2018,065.mp3
+66,Galliyan,Ek Villain,Hindi,2014,066.mp3
+67,Raabta,Agent Vinod,Hindi,2012,067.mp3
+68,Hasi,Hamari Adhuri Kahani,Hindi,2015,068.mp3
+69,Sun Saathiya,ABCD 2,Hindi,2015,069.mp3
+70,Tera Yaar Hoon Main,Sonu Ke Titu Ki Sweety,Hindi,2018,070.mp3
+71,Dil Ibaadat,Tum Mile,Hindi,2009,071.mp3
+72,Zaalima,Raees,Hindi,2017,072.mp3
+73,Bulleya,Ae Dil Hai Mushkil,Hindi,2016,073.mp3
+74,Ae Dil Hai Mushkil,Ae Dil Hai Mushkil,Hindi,2016,074.mp3
+75,O Bedardeya,Tu Jhoothi Main Makkaar,Hindi,2023,075.mp3
+76,Tere Pyaar Mein,Tu Jhoothi Main Makkaar,Hindi,2023,076.mp3
+77,Ram Siya Ram,Adipurush,Hindi,2023,077.mp3
+78,Arjan Vailly,Animal,Punjabi,2023,078.mp3
+79,Hua Main,Animal,Hindi,2023,079.mp3
+80,Chuttamalle,Devara Part 1,Telugu,2024,080.mp3
+81,Hukum,Jailer,Tamil,2023,081.mp3
+82,Vaathi Coming,Master,Tamil,2021,082.mp3
+83,Why This Kolaveri Di,3,Tamil,2011,083.mp3
+84,Ra Ra Rakkamma,Vikrant Rona,Kannada,2022,084.mp3
+85,Samajavaragamana,Ala Vaikunthapurramuloo,Telugu,2020,085.mp3
+86,Inkem Inkem Inkem Kaavaale,Geetha Govindam,Telugu,2018,086.mp3
+87,Kurchi Madathapetti,Guntur Kaaram,Telugu,2024,087.mp3
+88,Zinda Banda,Jawan,Hindi,2023,088.mp3
+89,Not Ramaiya Vastavaiya,Jawan,Hindi,2023,089.mp3
+90,Deva Deva,Brahmastra,Hindi,2022,090.mp3
+91,Phir Bhi Tumko Chaahunga,Half Girlfriend,Hindi,2017,091.mp3
+92,Main Rahoon Ya Na Rahoon,Single (Armaan Malik),Hindi,2015,092.mp3
+93,Ve Maahi,Kesari,Hindi,2019,093.mp3
+94,Teri Mitti,Kesari,Hindi,2019,094.mp3
+95,Lag Ja Gale,Woh Kaun Thi,Hindi,1964,095.mp3
+96,Pehla Nasha,Jo Jeeta Wohi Sikandar,Hindi,1992,096.mp3
+97,Tujh Mein Rab Dikhta Hai,Rab Ne Bana Di Jodi,Hindi,2008,097.mp3
+98,Jeene Laga Hoon,Ramaiya Vastavaiya,Hindi,2013,098.mp3
+99,Saibo,Shor in the City,Hindi,2011,099.mp3
+100,Besharam Rang,Pathaan,Hindi,2023,100.mp3

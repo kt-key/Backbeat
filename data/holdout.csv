@@ -1,0 +1,31 @@
+song_id,title,film,language,year,filename
+1,Tujhe Kitna Chahne Lage,Kabir Singh,Hindi,2019,h01.mp3
+2,Kalank Title Track,Kalank,Hindi,2019,h02.mp3
+3,Hawayein,Jab Harry Met Sejal,Hindi,2017,h03.mp3
+4,Ve Kamleya,Rocky Aur Rani Kii Prem Kahaani,Hindi,2023,h04.mp3
+5,Lut Gaye,Single (Jubin Nautiyal),Hindi,2021,h05.mp3
+6,Tera Ban Jaunga,Kabir Singh,Hindi,2019,h06.mp3
+7,Khairiyat,Chhichhore,Hindi,2019,h07.mp3
+8,Ghungroo,War,Hindi,2019,h08.mp3
+9,Oo Antava,Pushpa: The Rise,Telugu,2021,h09.mp3
+10,Manike,Thank God,Hindi,2022,h10.mp3
+11,Ik Vaari Aa,Raabta,Hindi,2017,h11.mp3
+12,Qaafirana,Kedarnath,Hindi,2018,h12.mp3
+13,Namo Namo,Kedarnath,Hindi,2018,h13.mp3
+14,Kho Gaye Hum Kahan,Baar Baar Dekho,Hindi,2016,h14.mp3
+15,Nashe Si Chadh Gayi,Befikre,Hindi,2016,h15.mp3
+16,Gerua,Dilwale,Hindi,2015,h16.mp3
+17,Janam Janam,Dilwale,Hindi,2015,h17.mp3
+18,Sooraj Dooba Hain,Roy,Hindi,2015,h18.mp3
+19,Dekha Hazaro Dafaa,Rustom,Hindi,2016,h19.mp3
+20,Tum Jo Aaye,Once Upon a Time in Mumbaai,Hindi,2010,h20.mp3
+21,Mast Magan,2 States,Hindi,2014,h21.mp3
+22,Muskurane,CityLights,Hindi,2014,h22.mp3
+23,Samjhawan,Humpty Sharma Ki Dulhania,Hindi,2014,h23.mp3
+24,Kaun Tujhe,M.S. Dhoni: The Untold Story,Hindi,2016,h24.mp3
+25,Jab Tak,M.S. Dhoni: The Untold Story,Hindi,2016,h25.mp3
+26,Thodi Jagah,Marjaavaan,Hindi,2019,h26.mp3
+27,Baarish,Half Girlfriend,Hindi,2017,h27.mp3
+28,Enna Sona,OK Jaanu,Hindi,2017,h28.mp3
+29,Kalaavathi,Sarkaru Vaari Paata,Telugu,2022,h29.mp3
+30,Jimikki Kammal,Velipadinte Pusthakam,Malayalam,2017,h30.mp3

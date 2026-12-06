@@ -1,0 +1,91 @@
+list,title,film,language,year,artist
+index,Tum Se Hi,Jab We Met,Hindi,2007,Mohit Chauhan
+index,Kabira,Yeh Jawaani Hai Deewani,Hindi,2013,Tochi Raina Rekha Bhardwaj
+index,Ilahi,Yeh Jawaani Hai Deewani,Hindi,2013,Arijit Singh
+index,Tera Hone Laga Hoon,Ajab Prem Ki Ghazab Kahani,Hindi,2009,Atif Aslam
+index,Pee Loon,Once Upon a Time in Mumbaai,Hindi,2010,Mohit Chauhan
+index,Tum Mile,Tum Mile,Hindi,2009,Neeraj Shridhar
+index,Kaise Hua,Kabir Singh,Hindi,2019,Vishal Mishra
+index,Bekhayali,Kabir Singh,Hindi,2019,Sachet Tandon
+index,Mann Mera,Table No. 21,Hindi,2013,Gajendra Verma
+index,Dil Diyan Gallan,Tiger Zinda Hai,Hindi,2017,Atif Aslam
+index,Hawa Banke,Single (Darshan Raval),Hindi,2019,Darshan Raval
+index,Tu Aake Dekhle,Single (King),Hindi,2020,King
+index,Sajni,Laapataa Ladies,Hindi,2024,Arijit Singh
+index,Tauba Tauba,Bad Newz,Punjabi,2024,Karan Aujla
+index,Aaj Ki Raat,Stree 2,Hindi,2024,Madhubanti Bagchi
+index,Husn,Single (Anuv Jain),Hindi,2023,Anuv Jain
+index,Baarishein,Single (Anuv Jain),Hindi,2022,Anuv Jain
+index,Jo Tum Mere Ho,Single (Anuv Jain),Hindi,2024,Anuv Jain
+index,Ishq,Single (Faheem Abdullah),Urdu,2023,Faheem Abdullah Rauhan Malik
+index,Khalasi,Coke Studio Bharat,Gujarati,2023,Aditya Gadhvi
+index,Admirin' You,Single (Karan Aujla),Punjabi,2023,Karan Aujla
+index,Softly,Single (Karan Aujla),Punjabi,2023,Karan Aujla
+index,Lover,Single (Diljit Dosanjh),Punjabi,2021,Diljit Dosanjh
+index,Born To Shine,G.O.A.T.,Punjabi,2020,Diljit Dosanjh
+index,With You,Single (AP Dhillon),Punjabi,2023,AP Dhillon
+index,Summer High,Single (AP Dhillon),Punjabi,2022,AP Dhillon
+index,Lehanga,Single (Jass Manak),Punjabi,2019,Jass Manak
+index,Laung Laachi,Laung Laachi,Punjabi,2018,Mannat Noor
+index,Daru Badnaam,Single (Kamal Kahlon),Punjabi,2018,Kamal Kahlon Param Singh
+index,Kya Loge Tum,Single (B Praak),Hindi,2020,B Praak
+index,Mann Bharryaa 2.0,Shershaah,Hindi,2021,B Praak
+index,Ve Haniya,Single (Danny),Punjabi,2024,Danny Avvy Sra
+index,Apna Time Aayega,Gully Boy,Hindi,2019,Ranveer Singh DIVINE
+index,Malhari,Bajirao Mastani,Hindi,2015,Vishal Dadlani
+index,Ghoomar,Padmaavat,Hindi,2018,Shreya Ghoshal
+index,Galliyan,Ek Villain,Hindi,2014,Ankit Tiwari
+index,Raabta,Agent Vinod,Hindi,2012,Arijit Singh Pritam
+index,Hasi,Hamari Adhuri Kahani,Hindi,2015,Ami Mishra
+index,Sun Saathiya,ABCD 2,Hindi,2015,Divya Kumar Priya Saraiya
+index,Tera Yaar Hoon Main,Sonu Ke Titu Ki Sweety,Hindi,2018,Arijit Singh
+index,Dil Ibaadat,Tum Mile,Hindi,2009,KK
+index,Zaalima,Raees,Hindi,2017,Arijit Singh Harshdeep Kaur
+index,Bulleya,Ae Dil Hai Mushkil,Hindi,2016,Amit Mishra
+index,Ae Dil Hai Mushkil,Ae Dil Hai Mushkil,Hindi,2016,Arijit Singh
+index,O Bedardeya,Tu Jhoothi Main Makkaar,Hindi,2023,Arijit Singh
+index,Tere Pyaar Mein,Tu Jhoothi Main Makkaar,Hindi,2023,Arijit Singh Nikhita Gandhi
+index,Ram Siya Ram,Adipurush,Hindi,2023,Sachet Parampara
+index,Arjan Vailly,Animal,Punjabi,2023,Bhupinder Babbal
+index,Hua Main,Animal,Hindi,2023,Raghav Chaitanya
+index,Chuttamalle,Devara Part 1,Telugu,2024,Shilpa Rao
+index,Hukum,Jailer,Tamil,2023,Anirudh Ravichander
+index,Vaathi Coming,Master,Tamil,2021,Anirudh Ravichander
+index,Why This Kolaveri Di,3,Tamil,2011,Dhanush
+index,Ra Ra Rakkamma,Vikrant Rona,Kannada,2022,Nakash Aziz Sunidhi Chauhan
+index,Samajavaragamana,Ala Vaikunthapurramuloo,Telugu,2020,Sid Sriram
+index,Inkem Inkem Inkem Kaavaale,Geetha Govindam,Telugu,2018,Sid Sriram
+index,Kurchi Madathapetti,Guntur Kaaram,Telugu,2024,Sri Krishna Sahithi Chaganti
+index,Zinda Banda,Jawan,Hindi,2023,Anirudh Ravichander
+index,Not Ramaiya Vastavaiya,Jawan,Hindi,2023,Anirudh Ravichander
+index,Besharam Rang,Pathaan,Hindi,2023,Shilpa Rao
+index,Deva Deva,Brahmastra,Hindi,2022,Arijit Singh
+index,Phir Bhi Tumko Chaahunga,Half Girlfriend,Hindi,2017,Arijit Singh
+index,Main Rahoon Ya Na Rahoon,Single (Armaan Malik),Hindi,2015,Armaan Malik
+index,Ve Maahi,Kesari,Hindi,2019,Arijit Singh Asees Kaur
+index,Teri Mitti,Kesari,Hindi,2019,B Praak
+index,Lag Ja Gale,Woh Kaun Thi,Hindi,1964,Lata Mangeshkar
+index,Pehla Nasha,Jo Jeeta Wohi Sikandar,Hindi,1992,Udit Narayan Sadhana Sargam
+index,Tujh Mein Rab Dikhta Hai,Rab Ne Bana Di Jodi,Hindi,2008,Roop Kumar Rathod
+index,Jeene Laga Hoon,Ramaiya Vastavaiya,Hindi,2013,Atif Aslam Shreya Ghoshal
+index,Saibo,Shor in the City,Hindi,2011,Shreya Ghoshal Tochi Raina
+holdout,Ik Vaari Aa,Raabta,Hindi,2017,Arijit Singh
+holdout,Qaafirana,Kedarnath,Hindi,2018,Arijit Singh Nikhita Gandhi
+holdout,Namo Namo,Kedarnath,Hindi,2018,Amit Trivedi
+holdout,Kho Gaye Hum Kahan,Baar Baar Dekho,Hindi,2016,Jasleen Royal Prateek Kuhad
+holdout,Nashe Si Chadh Gayi,Befikre,Hindi,2016,Arijit Singh
+holdout,Gerua,Dilwale,Hindi,2015,Arijit Singh Antara Mitra
+holdout,Janam Janam,Dilwale,Hindi,2015,Arijit Singh
+holdout,Sooraj Dooba Hain,Roy,Hindi,2015,Arijit Singh Aditi Singh Sharma
+holdout,Dekha Hazaro Dafaa,Rustom,Hindi,2016,Arijit Singh Palak Muchhal
+holdout,Tum Jo Aaye,Once Upon a Time in Mumbaai,Hindi,2010,Rahat Fateh Ali Khan
+holdout,Mast Magan,2 States,Hindi,2014,Arijit Singh
+holdout,Muskurane,CityLights,Hindi,2014,Arijit Singh
+holdout,Samjhawan,Humpty Sharma Ki Dulhania,Hindi,2014,Arijit Singh Shreya Ghoshal
+holdout,Kaun Tujhe,M.S. Dhoni: The Untold Story,Hindi,2016,Palak Muchhal
+holdout,Jab Tak,M.S. Dhoni: The Untold Story,Hindi,2016,Armaan Malik
+holdout,Thodi Jagah,Marjaavaan,Hindi,2019,Arijit Singh
+holdout,Baarish,Half Girlfriend,Hindi,2017,Ash King Shashaa Tirupati
+holdout,Enna Sona,OK Jaanu,Hindi,2017,Arijit Singh
+holdout,Kalaavathi,Sarkaru Vaari Paata,Telugu,2022,Sid Sriram
+holdout,Jimikki Kammal,Velipadinte Pusthakam,Malayalam,2017,Vineeth Sreenivasan
