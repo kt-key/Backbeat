@@ -8,3 +8,4 @@ pandas>=2.0
 matplotlib>=3.7
 streamlit>=1.40
 pytest>=7.0
+yt-dlp>=2024.1     # only for data/fetch_dataset.py (growing the local dataset)

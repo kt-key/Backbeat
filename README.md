@@ -49,6 +49,7 @@ python -m engine.build                                       # build data/index.
 python -m engine.tools.bench                                 # engine accuracy / speed error / time per stage
 python -m engine.tools.tune                                  # choose MIN_SCORE / MIN_CONFIDENCE
 python -m data.make_queries                                  # generate synthetic test clips
+python -m data.fetch_dataset                                 # download songs + real clips from data/fetch_list.csv (local)
 python -m data.measure_speed --write                         # measure real clips' speed into data/reels.csv
 python -m data.add_reels                                     # register real clips from data/reels.csv
 python -m eval.run_eval --stages 0 2 3                       # write results/results.csv

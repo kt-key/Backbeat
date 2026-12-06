@@ -44,6 +44,7 @@ Never commit `results.csv` / figures made by the stub, or anything in `results/s
 | `data/holdout.csv` | the 10 never-indexed songs, same columns as songs.csv (audio in `data/songs/`, e.g. `h01.mp3`) |
 | `data/add_reels.py` | registers hand-labelled real clips from `data/reels/` into `data/queries.csv` |
 | `data/reels.csv` | labels for the real clips: `filename, song_id, approx_speed, source, notes` (committed; audio is not) |
+| `data/fetch_dataset.py` | grows the local dataset from YouTube: songs and holdout songs from a local wishlist `data/fetch_list.csv` (columns `list,title,film,language,year,artist`), then real slowed / sped-up clips, each kept only if `measure_speed`'s check confirms song and speed; every pick logged with its URL in `data/fetch_log.csv` (both CSVs local, not committed) |
 | `data/measure_speed.py` | measures each real clip's speed against its original song by chroma matching (engine-independent), `--write` stores it in `data/reels.csv`, `--validate N` checks the method on synthetic clips |
 | `eval/__init__.py` | empty |
 | `eval/run_eval.py` | runs `recognise` over queries x stages, writes `results/results.csv` |
