@@ -117,7 +117,7 @@ def show_normal_speed_player(audio: np.ndarray, result) -> None:
 # ---------------------------------------------------------------------------
 # Page
 # ---------------------------------------------------------------------------
-st.set_page_config(page_title="Reel Song Finder", page_icon=":material/graphic_eq:", layout="wide")
+st.set_page_config(page_title="Backbeat", page_icon=":material/graphic_eq:", layout="wide")
 st.html(f"<style>{STYLE_PATH.read_text(encoding='utf-8')}</style>")
 st.html(components.header())
 

@@ -1,4 +1,4 @@
-# App design (Reel Song Finder)
+# App design (Backbeat)
 
 The look of `app/streamlit_app.py`, why it is this way, and what must not change. Written 2026-12-06 for the
 redesign before the demo. Guidance came from the Hallmark (v2.0.0, MIT) and unslop (CC BY 4.0, Damir Sokolovsky)

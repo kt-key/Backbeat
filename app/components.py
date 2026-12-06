@@ -148,7 +148,7 @@ def header() -> str:
     """Product name and the one line on what it does."""
     return (
         '<header class="rs-header">'
-        '<h1 class="rs-header__name">Reel Song Finder</h1>'
+        '<h1 class="rs-header__name">Backbeat</h1>'
         '<p class="rs-header__line">Recognise songs in sped-up, slowed and reverbed Reels and Shorts, '
         'and report the speed.</p>'
         '</header>'
