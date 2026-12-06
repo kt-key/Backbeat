@@ -17,3 +17,6 @@ venv/
 .ipynb_checkpoints/
 .DS_Store
 .streamlit/secrets.toml
+
+# plots drawn from the fake stub engine: layout checks only, never committed
+results/stub_preview/

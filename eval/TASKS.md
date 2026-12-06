@@ -8,18 +8,18 @@ when the real engine arrives.
 
 | Task | Code | Still to do |
 | --- | --- | --- |
-| B1 Songs | local testing set: 100 songs in `data/songs.csv` (69 Hindi, 15 Punjabi, 6 Tamil, 6 Telugu, 2 Urdu, 1 Gujarati, 1 Kannada; 1964-2024), 30 in `data/holdout.csv`; 70 + 20 of them fetched with `data/fetch_dataset.py` (3 wrong picks replaced by hand, see `data/fetch_log.csv`) | final song list; commit the CSVs only then |
+| B1 Songs | **final dataset** (committed): 100 songs in `data/songs.csv` (69 Hindi, 15 Punjabi, 6 Tamil, 6 Telugu, 2 Urdu, 1 Gujarati, 1 Kannada; 1964-2024), 30 in `data/holdout.csv`; 70 + 20 of them fetched with `data/fetch_dataset.py` (3 wrong picks replaced by hand, see `data/fetch_log.csv`) | - |
 | B2 Synthetic clips | 5,100 clips for 100 + 30 songs (4,800 indexed, 300 holdout); holdout speeds no longer repeat within an excerpt (a repeat gave two identical clips with one query_id) | - |
-| B3 Real clips | 103 clips labelled and registered: 18 by hand + 85 by `data/fetch_dataset.py` (holdout songs first, `--reel-lists holdout index`; stopped by hand at search 54 of 190); 61 of indexed songs, 42 of holdout songs; `srivalli_sped_up` dropped (audio in `data/reels_dropped/`); `measure_speed --validate 50`: median error 0.13%, max 0.48%, 50/50 within 1% | optional: finish the fetch (rerun the same command; it skips what was tried), then `add_reels`, `run_eval`, `plots`; phone re-recordings (skipped for now) |
-| B4 Evaluation runner | done; real run on the 100-song index: all 5,203 clips x stages 0-3 (stage 1 too: 7 min on 12 workers, no `--limit` needed) | commit `results/` with the final dataset |
-| B5 Graphs | done and run on the real results; titles checked against the numbers (graph 1 no longer claims every stage adds accuracy: stage 1 beats 2 and 3 in heavy noise / 3 s clips); holdout Reels now count as holdout, not as Reels | commit figures + `results/summary.md` with the final dataset |
+| B3 Real clips | 103 clips labelled and registered: 18 by hand + 85 by `data/fetch_dataset.py` (holdout songs first, `--reel-lists holdout index`; stopped by hand at search 54 of 190); 61 of indexed songs, 42 of holdout songs; `srivalli_sped_up` dropped (audio in `data/reels_dropped/`); `measure_speed --validate 50`: median error 0.13%, max 0.48%, 50/50 within 1% | phone re-recordings (skipped); the fetch is closed: the dataset is final |
+| B4 Evaluation runner | done; real run on the 100-song index: all 5,203 clips x stages 0-3 (stage 1 too: 7 min on 12 workers, no `--limit` needed); `results/` committed | - |
+| B5 Graphs | done and run on the real results; titles checked against the numbers (graph 1 no longer claims every stage adds accuracy: stage 1 beats 2 and 3 in heavy noise / 3 s clips); holdout Reels now count as holdout, not as Reels; figures + `results/summary.md` committed | - |
 
 Two real clips (`satranga_slowed_reverb`, `tujhe_kitna_chahne_lage_slowed_reverb`) are time-stretched
 (tempo changed, pitch kept), which is outside the contract's speed model; expect the engine to miss them and
 report them separately on the slides.
 
-The data CSVs and `results/` currently hold a **local testing dataset**: do not commit them until the
-final dataset is ready.
+The dataset is **final**: the data CSVs and `results/` are committed. Audio, generated clips and
+`data/index.pkl` are not; they are shared as a zip (see the README, "Getting the dataset").
 
 Order once the real engine and songs exist (all from the repo root):
 
@@ -44,7 +44,7 @@ Never commit `results.csv` / figures made by the stub, or anything in `results/s
 | `data/holdout.csv` | the 10 never-indexed songs, same columns as songs.csv (audio in `data/songs/`, e.g. `h01.mp3`) |
 | `data/add_reels.py` | registers hand-labelled real clips from `data/reels/indexed/` (songs in the index) and `data/reels/holdout/` (song_id -1, should give "No match") into `data/queries.csv` |
 | `data/reels.csv` | labels for the real clips: `filename, song_id, approx_speed, source, notes` (committed; audio is not) |
-| `data/fetch_dataset.py` | grows the local dataset from YouTube: songs and holdout songs from a local wishlist `data/fetch_list.csv` (columns `list,title,film,language,year,artist`), then real slowed / sped-up clips, each kept only if `measure_speed`'s check confirms song and speed; every pick logged with its URL in `data/fetch_log.csv` (both CSVs local, not committed) |
+| `data/fetch_dataset.py` | grows the local dataset from YouTube: songs and holdout songs from a local wishlist `data/fetch_list.csv` (columns `list,title,film,language,year,artist`), then real slowed / sped-up clips, each kept only if `measure_speed`'s check confirms song and speed; every pick logged with its URL in `data/fetch_log.csv` (both CSVs committed with the final dataset) |
 | `data/measure_speed.py` | measures each real clip's speed against its original song by chroma matching (engine-independent), `--write` stores it in `data/reels.csv`, `--validate N` checks the method on synthetic clips |
 | `eval/__init__.py` | empty |
 | `eval/run_eval.py` | runs `recognise` over queries x stages, writes `results/results.csv` |
