@@ -44,10 +44,10 @@ DPI = 200
 
 def clip_recipe(q):
     """Which test a clip belongs to, from its queries.csv columns."""
-    if q["source"] != "synthetic":
-        return q["source"]                       # "reel" or "phone"
     if q["song_id"] == -1:
-        return "holdout"
+        return "holdout"                         # never-indexed song, synthetic or real: a false-match test
+    if q["source"] != "synthetic":
+        return q["source"]                       # "reel" or "phone" of an indexed song
     if pd.notna(q["snr_db"]):
         return "noise"
     if pd.notna(q["reverb_room"]):
@@ -164,8 +164,11 @@ def plot_buildup(df, out_dir, stub):
     a2.set_ylim(top=max(med_time) * 4)
     a2.set_ylabel("Median time per clip (s, log scale)")
     a2.set_title("Speed of recognition")
-    fig.suptitle(f"Each stage adds accuracy; stage 2 makes the speed search fast  "
-                 f"(same {len(common)} synthetic clips)", fontsize=17, color=NEUTRAL)
+    message = "Speed search recognises sped-up clips"
+    if 1 in stages and 3 in stages:                       # the headline: stage 3 vs the brute-force baseline
+        t1, t3 = med_time[stages.index(1)], med_time[stages.index(3)]
+        message += f"; stage 3 is {t1 / t3:.0f}x faster than stage 1"
+    fig.suptitle(f"{message}  (same {len(common)} synthetic clips)", fontsize=17, color=NEUTRAL)
     save(fig, out_dir, "1_buildup.png", stub)
 
 
@@ -284,7 +287,8 @@ def plot_real_reels(df, out_dir, stub):
         ax.set_title(titles[src])
         ax.set_ylim(0, 110)
     axes[0].set_ylabel("Songs recognised (%)")
-    fig.suptitle("Real-world clips (speed labelled by ear)", fontsize=17, color=NEUTRAL)
+    fig.suptitle("Real clips of indexed songs\n(speed labels measured by chroma matching)", fontsize=15,
+                 color=NEUTRAL)
     save(fig, out_dir, "5_real_reels.png", stub)
 
 
@@ -353,11 +357,14 @@ def write_summary(df, path, engine):
     if rows:
         out += ["## Robustness (stage 3)", "", md_table(["Condition", "Accuracy"], rows), ""]
 
+    real_holdout = (df["recipe"] == "holdout") & (df["source"] != "synthetic")
     rows = [[STAGE_NAMES[s]] + [pct(df[(df["recipe"] == src) & (df["stage"] == s)])
-                                for src in ("reel", "phone", "holdout")] for s in stages_in(df)]
+                                for src in ("reel", "phone", "holdout")]
+            + [pct(df[real_holdout & (df["stage"] == s)])] for s in stages_in(df)]
     out += ["## Real clips and false matches", "",
-            "Holdout column = share of never-indexed clips correctly left unmatched.", "",
-            md_table(["Stage", "Real Reels", "Phone recordings", "Holdout (no match)"], rows), ""]
+            "Real Reels / phone = clips of indexed songs. Holdout = share of never-indexed clips (synthetic and "
+            "real) correctly left unmatched; the last column is the real uploads among them.", "",
+            md_table(["Stage", "Real Reels", "Phone recordings", "Holdout (no match)", "of which real"], rows), ""]
     path.write_text("\n".join(out), encoding="utf-8")
     print(f"  wrote {path.relative_to(config.ROOT)}")
 

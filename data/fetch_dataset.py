@@ -3,6 +3,7 @@
     python -m data.fetch_dataset                    # all four steps
     python -m data.fetch_dataset --steps reels add  # only some steps
     python -m data.fetch_dataset --reel-limit 10    # stop step 3 after 10 accepted clips (for a test)
+    python -m data.fetch_dataset --steps reels --reel-lists holdout index   # holdout songs' clips first
 
 Steps (each prints one progress line per item; re-running skips what is already done):
   1 songs    every `index` row of data/fetch_list.csv not yet in data/songs.csv  -> data/songs/NNN.mp3
@@ -195,9 +196,14 @@ def verdict(speed, score, model, direction):
     return None
 
 
-def fetch_reels(limit):
-    songs = [(int(r["song_id"]), r) for r in read_song_list(config.SONGS_CSV)]
-    songs += [(-1, r) for r in read_song_list(HOLDOUT_CSV)]
+def fetch_reels(limit, lists=("index", "holdout")):
+    """Step 3 for the songs of `lists` (index and/or holdout), in that order."""
+    songs = []
+    for which in lists:
+        if which == "index":
+            songs += [(int(r["song_id"]), r) for r in read_song_list(config.SONGS_CSV)]
+        else:
+            songs += [(-1, r) for r in read_song_list(HOLDOUT_CSV)]
     labels = read_labels()
     tried = {(r["title"], r["detail"].split(":")[0]) for r in read_rows(FETCH_LOG) if r["step"] == "reels"} \
         if FETCH_LOG.exists() else set()
@@ -262,13 +268,15 @@ def main():
     ap.add_argument("--steps", nargs="+", default=["songs", "holdout", "reels", "add"],
                     choices=["songs", "holdout", "reels", "add"])
     ap.add_argument("--reel-limit", type=int, default=0, help="stop step 3 after this many kept clips")
+    ap.add_argument("--reel-lists", nargs="+", default=["index", "holdout"], choices=["index", "holdout"],
+                    help="whose clips step 3 searches for, in this order (e.g. holdout index)")
     args = ap.parse_args()
     if "songs" in args.steps:
         fetch_songs("index", config.SONGS_CSV, lambda n: f"{n:03d}.mp3")
     if "holdout" in args.steps:
         fetch_songs("holdout", HOLDOUT_CSV, lambda n: f"h{n:02d}.mp3")
     if "reels" in args.steps:
-        fetch_reels(args.reel_limit)
+        fetch_reels(args.reel_limit, args.reel_lists)
     if "add" in args.steps:
         print("\n=== Step add: registering clips in data/queries.csv ===", flush=True)
         add_reels_main()

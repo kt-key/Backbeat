@@ -157,8 +157,10 @@ def queries_for_holdout_song(hid, song, rng):
         return []
     rows = []
     for e, start in enumerate(starts, 1):
-        for _ in range(HOLDOUT_CLIPS_PER_EXCERPT):
-            speed = round(float(rng.uniform(config.SPEED_MIN, config.SPEED_MAX)), 3)
+        speeds = set()
+        while len(speeds) < HOLDOUT_CLIPS_PER_EXCERPT:   # no repeats: a repeat is the same clip and query_id
+            speeds.add(round(float(rng.uniform(config.SPEED_MIN, config.SPEED_MAX)), 3))
+        for speed in sorted(speeds):
             clip = make_clip(song, start, speed, CLIP_LEN_S)
             rows.append(save_query(f"h{hid:03d}-holdout-e{e}-x{speed:.3f}", clip, -1, speed, start))
     return rows
