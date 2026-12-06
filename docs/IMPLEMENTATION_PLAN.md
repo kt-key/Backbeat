@@ -84,6 +84,7 @@ Person A implements `build_index`, `load_index` and `recognise` (stages 0–3) i
 4. **Stage 1 (~1 h).** For each speed s: `change_speed(clip, 1/s)`, fingerprint, match, score. Convert matched query times back to the clip's own time axis.
 5. **Stage 2 (~1–1.5 h).** Fingerprint once; for each s, frequency bin → round(bin / s), frame → round(frame × s), re-hash and match. Confirm it agrees with Stage 1 and time both.
 6. **Stage 3 (~1 h).** Theil–Sen line through the winner's matched points; the slope is the speed. Re-match once at that speed. **Checkpoint 2:** `test_real_roundtrip` passes.
+   *As built:* Theil–Sen measured less precise than the 0.01 grid, so Stage 3 searches speeds 0.001 apart around Stage 2's answer instead, then re-matches (`engine/docs/DECISIONS.md` ADR-17). Index build is `python -m engine.build`.
 7. **Hand-off.** Tune the minimum score on B's holdout clips so false matches are rare. Write `engine/README.md`: one paragraph per stage plus the two bug fixes, which doubles as viva notes.
 
 **Target:** Stage 2 or 3 under about 2 s for a 10 s clip with 50 songs. Stage 1 is expected to be slow; it is the baseline Stage 2 speeds up.

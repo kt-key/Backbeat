@@ -1,8 +1,8 @@
 # CONTRACT — the only things the three modules may assume about each other
 
 Frozen files: `CONTRACT.md`, `CLAUDE.md`, `config.py`, `common/`, `engine/__init__.py`,
-`engine/types.py`, `tests/test_contract.py`. Change them only after all three people agree
-(post in the group first), in one small commit titled `contract: ...`.
+`engine/types.py`, `tests/test_contract.py`. Change them only deliberately (one person now owns all
+modules), in one small commit titled `contract: ...`.
 
 ## 1. Conventions
 
@@ -31,7 +31,7 @@ recognise(audio, index, stage: int = 3, speeds: list[float] | None = None) -> Re
     # stage 0: plain matching at speed 1.0 only (speeds ignored, n_candidates = 1)
     # stage 1: speed search, resampling the audio at every speed in `speeds` (default config.SPEED_GRID)
     # stage 2: speed search by warping peaks (same answers as stage 1, much faster)
-    # stage 3: stage 2 + speed refinement from the slope of matched points + re-match at that speed
+    # stage 3: stage 2 + finer speed search (0.001 steps) around stage 2's speed + re-match at that speed
 
 USING_STUB: bool   # True while the stand-in engine is active. Eval and app must show/record it.
 ```

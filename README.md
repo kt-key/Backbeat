@@ -17,14 +17,24 @@ pip install -r requirements.txt
 pytest                             # should pass (some tests skip until data and engine exist)
 ```
 
-Download the song audio from the team Drive into `data/songs/` and, once Person A shares it,
-`index.pkl` into `data/`.
+Download the song audio from the team Drive into `data/songs/` (`001.mp3`… for `data/songs.csv`,
+`h01.mp3`… for `data/holdout.csv`), then either download `index.pkl` from the Drive into `data/` or build it
+yourself with `python -m engine.build`. Without `data/index.pkl` the real engine answers "No match" to everything.
+Once the index exists, `pytest` also runs `test_real_roundtrip`, which decodes an mp3: ffmpeg must be on PATH.
+
+## Status
+
+| Module | State |
+| --- | --- |
+| Engine (A) | Real engine live on `main` (stages 0-3, `USING_STUB = False`). Thresholds provisional (tuned on 4 songs). See `engine/README.md`, `engine/docs/PROGRESS.md` |
+| Data + eval (B) | Generator, real-clip registration, speed measurement, eval runner and plots written. Local testing dataset (30 + 10 holdout songs, 18 real clips) in use, not committed. Real evaluation not run yet. See `eval/TASKS.md` |
+| App + slides (C) | App complete on the public API; slide outline written with `{{placeholders}}` until `results/summary.md` exists. See `app/TASKS.md` |
 
 ## Layout
 
 | Path | Owner | What |
 | --- | --- | --- |
-| `docs/IMPLEMENTATION_PLAN.md` | all | the team plan: who does what, schedule, setup |
+| `docs/IMPLEMENTATION_PLAN.md` | all | the original three-person plan (one person now does all roles) |
 | `CONTRACT.md` | all (frozen) | interfaces between modules — read first |
 | `CLAUDE.md` | all (frozen) | rules for Claude sessions |
 | `config.py`, `common/` | all (frozen) | shared constants, audio helpers, CSV layouts |
@@ -35,10 +45,15 @@ Download the song audio from the team Drive into `data/songs/` and, once Person 
 ## Commands (run from the repo root)
 
 ```bash
-python -c "from engine import build_index; build_index()"   # build data/index.pkl
-python -m data.make_queries                                  # generate test clips
-python -m eval.run_eval --stages 0 1 2 3                     # write results/results.csv
-python -m eval.plots                                         # write results/figures/*.png
+python -m engine.build                                       # build data/index.pkl from data/songs.csv
+python -m engine.tools.bench                                 # engine accuracy / speed error / time per stage
+python -m engine.tools.tune                                  # choose MIN_SCORE / MIN_CONFIDENCE
+python -m data.make_queries                                  # generate synthetic test clips
+python -m data.measure_speed --write                         # measure real clips' speed into data/reels.csv
+python -m data.add_reels                                     # register real clips from data/reels.csv
+python -m eval.run_eval --stages 0 2 3                       # write results/results.csv
+python -m eval.run_eval --stages 1 --limit 300               # stage 1 is slow: fixed subset
+python -m eval.plots                                         # write results/figures/*.png + results/summary.md
 streamlit run app/streamlit_app.py                           # demo app
 RS_USE_STUB=1 streamlit run app/streamlit_app.py             # force the stand-in engine
 ```
