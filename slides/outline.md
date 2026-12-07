@@ -108,7 +108,7 @@ speed, 56 times per query. It is the reference that stages 2 and 3 must agree wi
 ### 8. Stage 2: warp the peaks instead of the audio
 **On slide:** the constellation map stretched like a rubber sheet: frequency bin → bin / s,
 frame → frame × s. Fingerprint once, re-hash 56 times. Numbers: same song as stage 1 on
-96% of clean clips, 12.6x faster.
+96% of clean clips, ~12.5x faster.
 
 **Notes (60 s, A writes the final text):** A speed change only scales the two axes, so we can apply the
 inverse scaling to the peaks we already found instead of recomputing the spectrogram. It is also more exact
@@ -133,7 +133,7 @@ Example: an off-grid clip at 0.873x is found at 0.87 by stage 2 and 0.873 by sta
 **On slide:** **B's graph 1 (headline)**: accuracy bars and median query time for stages 0–3.
 
 **Notes (60 s):** Read it left to right. Stage 0 4.1% → stage 1 94.6% at
-1.05 s → stage 2 85.3% at 0.083 s (12.6x faster; it loses
+1.05 s → stage 2 85.3% at 0.083 s (~12.5x faster; it loses
 accuracy mainly on noisy and 3 s clips) → stage 3 92.0% at 0.14 s, close to stage 1
 at a seventh of its time. Test set: 5,100 synthetic clips (4,800 of 100 indexed songs,
 300 of 30 never-indexed songs) plus 103 real clips (61 of indexed songs, 42 of never-indexed songs).
