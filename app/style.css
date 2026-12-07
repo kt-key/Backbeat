@@ -1,0 +1,162 @@
+/* Hallmark · redesign: layout + restyle (app scope) · theme: console, paper (light) + graphite (dark) (deal: manual) · genre: modern-minimal · shape: app screen · signature: the pitch scale in the result
+ * critique: the answer now sits beside the clip, not below the fold; amber marks the person's choices, cool marks what the engine measured, nothing else is coloured
+ * built: the project · fonts bundled (OFL) · Streamlit themes in .streamlit/config.toml · charts are a dark instrument panel in both themes (app/theme.py) · v2.0.0 */
+
+/* Every colour has a light and a dark value. light-dark() picks one from the color-scheme Streamlit sets on
+   the app, so these follow the theme chosen in the top-right menu without a rerun. */
+:root {
+  --rs-paper-3: light-dark(#f1eee9, #06080b);
+  --rs-paper: light-dark(#faf8f4, #0d1013);
+  --rs-paper-2: light-dark(#ffffff, #15191c);
+  --rs-ink: light-dark(#17130f, #eceff2);
+  --rs-ink-2: light-dark(#3c3733, #c3c8cc);
+  --rs-muted: light-dark(#625c58, #9da2a8);
+  --rs-rule: light-dark(#e0ded8, #2d3135);
+  --rs-rule-2: light-dark(#c1bdb7, #484e54);
+  --rs-accent: light-dark(#a15c00, #f7b83d);
+  --rs-cool: light-dark(#116bb5, #6ebcfc);
+  --rs-cool-soft: light-dark(#d9eafc, #142e43);
+  --rs-ok: light-dark(#137738, #61cb7c);
+  --rs-ok-soft: light-dark(#dcf7e1, #162519);
+  --rs-bad: light-dark(#b63132, #f66d67);
+  --rs-bad-soft: light-dark(#ffe7e4, #2f1a18);
+  --rs-font-text: "Host Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --rs-font-measured: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+  --rs-radius-card: 10px;
+  --rs-radius-chip: 4px;
+}
+
+html, body { overflow-x: clip; }
+
+/* ---- Streamlit page frame --------------------------------------------------------------------- */
+[data-testid="stMainBlockContainer"] { max-width: 1200px; padding-top: 80px; padding-bottom: 64px;   /* 80: clears the top bar with the menu */ }
+[data-testid="stDecoration"] { display: none; }
+[data-testid="stMain"] h2, [data-testid="stMain"] h3 { letter-spacing: -0.01em; }
+/* The charts are images on a dark instrument panel in both themes: round them like the cards */
+[data-testid="stTabs"] [data-testid="stImage"] img { border-radius: var(--rs-radius-card); }
+
+/* ---- Header ------------------------------------------------------------------------------------ */
+.rs-header { padding-bottom: 24px; border-bottom: 1px solid var(--rs-rule); }
+.rs-header .rs-header__name {
+  margin: 0; padding: 0; font-family: var(--rs-font-text); font-size: 2rem; font-weight: 500;
+  line-height: 1.1; letter-spacing: -0.02em; color: var(--rs-ink);
+}
+.rs-header .rs-header__line { margin: 8px 0 0; color: var(--rs-muted); font-size: 1rem; }
+
+/* ---- Shared text roles ------------------------------------------------------------------------- */
+.rs-label { margin: 0; font-size: 0.875rem; font-weight: 500; color: var(--rs-muted); }
+.rs-measure {
+  margin: 0; font-family: var(--rs-font-measured); font-size: 0.9375rem; color: var(--rs-ink);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* ---- Result card ------------------------------------------------------------------------------- */
+.rs-card {
+  display: grid; gap: 20px; padding: 24px;
+  background: var(--rs-paper-2); border: 1px solid var(--rs-rule); border-radius: var(--rs-radius-card);
+  font-family: var(--rs-font-text); color: var(--rs-ink);
+}
+.rs-card p, .rs-card dl, .rs-card dd { margin: 0; }
+.rs-card__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rs-card .rs-card__mode { font-size: 0.875rem; font-weight: 500; color: var(--rs-ink-2); }
+.rs-card .rs-card__title {
+  margin: 0; padding: 0; font-family: var(--rs-font-text); font-size: 2rem; font-weight: 500;
+  line-height: 1.1; letter-spacing: -0.02em; color: var(--rs-ink); overflow-wrap: break-word; min-width: 0;
+}
+.rs-card .rs-card__note { font-size: 1rem; color: var(--rs-ink-2); }
+
+.rs-chip {
+  flex: none; padding: 2px 8px; border: 1px solid var(--rs-rule); border-radius: var(--rs-radius-chip);
+  font-size: 0.8125rem; font-weight: 500; line-height: 20px;
+}
+.rs-chip--ok { color: var(--rs-ok); background: var(--rs-ok-soft); }
+.rs-chip--bad { color: var(--rs-bad); background: var(--rs-bad-soft); }
+
+.rs-card .rs-details, .rs-card .rs-stats { padding: 0; }   /* Streamlit indents lists; cards do not */
+.rs-card .rs-stats { padding-top: 16px; }
+.rs-details { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-top: -8px; }
+.rs-details dt, .rs-stats dt { font-size: 0.8125rem; color: var(--rs-muted); }
+.rs-details dd { font-size: 0.9375rem; color: var(--rs-ink-2); }
+
+/* The reading: the detected speed, set large (the text face reads cleaner than mono at this size) */
+.rs-reading { display: grid; gap: 4px; }
+.rs-card .rs-reading__value {
+  font-family: var(--rs-font-text); font-size: 3.5rem; font-weight: 400; line-height: 1;
+  letter-spacing: -0.03em; color: var(--rs-ink); font-variant-numeric: tabular-nums;
+  margin-top: 4px;
+}
+.rs-card .rs-reading__change { font-size: 0.9375rem; color: var(--rs-ink-2); }
+
+/* The pitch scale: 0.75x to 1.30x, the original marked, the detected speed in cool */
+.rs-scale { padding: 0 2px; }
+.rs-scale__track { position: relative; height: 40px; }
+.rs-scale__track::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--rs-rule-2);
+}
+.rs-scale__tick { position: absolute; bottom: 0; width: 1px; height: 6px; background: var(--rs-rule-2); }
+.rs-scale__tick--major { height: 12px; background: var(--rs-muted); }
+.rs-scale__shift { position: absolute; bottom: 1px; height: 12px; background: var(--rs-cool-soft); }
+.rs-scale__origin {
+  position: absolute; bottom: 0; width: 2px; height: 28px; margin-left: -1px; background: var(--rs-ink-2);
+}
+.rs-scale__marker {
+  position: absolute; bottom: 0; width: 2px; height: 36px; margin-left: -1px; background: var(--rs-cool);
+}
+.rs-scale__marker::before {
+  content: ""; position: absolute; top: -4px; left: -4px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--rs-cool);
+}
+.rs-scale__labels { position: relative; height: 20px; margin-top: 6px; }
+.rs-scale__labels span {
+  position: absolute; transform: translateX(-50%); font-family: var(--rs-font-measured);
+  font-size: 0.75rem; color: var(--rs-muted); font-variant-numeric: tabular-nums;
+}
+
+/* Confidence: a single value against its whole, so a bar */
+.rs-confidence { display: grid; gap: 8px; }
+.rs-confidence__row { display: flex; align-items: baseline; justify-content: space-between; }
+.rs-confidence__bar { height: 6px; border-radius: 3px; background: var(--rs-rule); overflow: hidden; }
+.rs-confidence__bar span { display: block; height: 100%; border-radius: 3px; background: var(--rs-cool); }
+
+/* The engine's own numbers */
+.rs-stats {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px 16px;
+  padding-top: 16px; border-top: 1px solid var(--rs-rule);
+}
+.rs-stats dd {
+  font-family: var(--rs-font-measured); font-size: 0.9375rem; color: var(--rs-ink-2);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* Compact card: two cards side by side */
+.rs-card--compact { padding: 20px; gap: 16px; }
+.rs-card--compact .rs-card__title { font-size: 1.5rem; }
+.rs-card--compact .rs-reading__value { font-size: 2.5rem; }
+.rs-card--compact .rs-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 641px) {   /* two cards side by side are narrow: list the numbers as rows */
+  .rs-card--compact .rs-stats { grid-template-columns: 1fr; gap: 6px; }
+  .rs-card--compact .rs-stats > div { display: flex; align-items: baseline; justify-content: space-between; }
+}
+
+/* ---- Empty result ------------------------------------------------------------------------------ */
+.rs-empty {
+  display: grid; align-content: center; gap: 8px; min-height: 320px; padding: 32px;
+  border: 1px solid var(--rs-rule); border-radius: var(--rs-radius-card);
+  font-family: var(--rs-font-text); color: var(--rs-muted);
+}
+.rs-empty p { margin: 0; max-width: 40ch; }
+.rs-empty .rs-empty__title { font-size: 1.125rem; font-weight: 500; color: var(--rs-ink); }
+
+/* ---- Clip meta under the player ---------------------------------------------------------------- */
+.rs-clip-meta { display: flex; gap: 8px; align-items: baseline; margin: 0; }
+
+/* ---- Phones ------------------------------------------------------------------------------------ */
+@media (max-width: 640px) {
+  [data-testid="stMainBlockContainer"] { padding-top: 72px; }
+  .rs-header .rs-header__name { font-size: 1.75rem; }
+  .rs-card { padding: 20px; }
+  .rs-card .rs-card__title { font-size: 1.625rem; }
+  .rs-card .rs-reading__value { font-size: 2.75rem; }
+  .rs-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rs-empty { min-height: 200px; padding: 24px; }
+}

@@ -10,6 +10,7 @@ Build against the stub engine from the first hour; nothing should change when th
 | C1 Skeleton | done (`app/streamlit_app.py`) | - |
 | C2 Result views | done (`app/plots.py`; clips under 1 s are rejected) | - |
 | C3 Real engine | live; demo clips rechecked on the 100-song index (all right at stage 3, confidence 0.80-0.91; `app/demo_clips/README.md`); app loads headless without errors | record a live-mic demo clip (in the room) |
+| UI redesign | done 2026-12-06 (`app/DESIGN.md`): Console theme, two-column layout, pitch scale, restyled plots; behaviour unchanged | recheck the demo clips on the real index |
 | C4 Slides | outline done (`slides/outline.md`), stage slides aligned with `engine/docs/SLIDES.md`; every number filled from the final dataset's `results/summary.md` | build the deck; record the backup video |
 
 ## Files to create

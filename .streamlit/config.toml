@@ -1,0 +1,75 @@
+# Streamlit settings for the demo app (app/DESIGN.md). Streamlit reads this file when the app is started
+# from the repo root:  streamlit run app/streamlit_app.py
+# Colours are the Hallmark "Console" theme: [theme.light] is its "paper" colourway, [theme.dark] its
+# "graphite" one. The settings menu (top right) switches between them. Keep them in step with app/theme.py.
+
+[server]
+enableStaticServing = true          # serves app/static/ (the bundled fonts) at app/static/...
+
+# Shared by both themes: type and corners ----------------------------------------------------------
+[theme]
+baseRadius = "10px"
+buttonRadius = "6px"
+baseFontSize = 16
+showWidgetBorder = true
+font = "Host Grotesk, ui-sans-serif, system-ui, sans-serif"
+headingFont = "Host Grotesk, ui-sans-serif, system-ui, sans-serif"
+codeFont = "Atkinson Hyperlegible Mono, ui-monospace, monospace"
+headingFontWeights = 500
+headingFontSizes = ["2rem", "1.375rem", "1.125rem"]
+
+[[theme.fontFaces]]
+family = "Host Grotesk"
+url = "app/static/fonts/HostGrotesk-Regular.ttf"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Host Grotesk"
+url = "app/static/fonts/HostGrotesk-Medium.ttf"
+weight = 500
+
+[[theme.fontFaces]]
+family = "Atkinson Hyperlegible Mono"
+url = "app/static/fonts/AtkinsonHyperlegibleMono-Regular.ttf"
+weight = 400
+
+[[theme.fontFaces]]
+family = "Atkinson Hyperlegible Mono"
+url = "app/static/fonts/AtkinsonHyperlegibleMono-Medium.ttf"
+weight = 500
+
+# Light: warm paper, near-black ink -----------------------------------------------------------------
+[theme.light]
+primaryColor = "#a15c00"            # amber: what the person controls (selected mode, active tab, focus)
+backgroundColor = "#faf8f4"
+secondaryBackgroundColor = "#f1eee9"
+textColor = "#17130f"
+borderColor = "#e0ded8"
+linkColor = "#a15c00"
+blueColor = "#116bb5"               # cool: what the instrument measured
+blueBackgroundColor = "#d9eafc"
+greenColor = "#137738"
+greenBackgroundColor = "#dcf7e1"
+redColor = "#b63132"
+redBackgroundColor = "#ffe7e4"
+yellowColor = "#a15c00"
+yellowBackgroundColor = "#fde8c6"
+grayColor = "#625c58"
+
+# Dark: graphite ground, pale ink ---------------------------------------------------------------------
+[theme.dark]
+primaryColor = "#f7b83d"
+backgroundColor = "#0d1013"
+secondaryBackgroundColor = "#15191c"
+textColor = "#eceff2"
+borderColor = "#2d3135"
+linkColor = "#f7b83d"
+blueColor = "#6ebcfc"
+blueBackgroundColor = "#142e43"
+greenColor = "#61cb7c"
+greenBackgroundColor = "#162519"
+redColor = "#f66d67"
+redBackgroundColor = "#2f1a18"
+yellowColor = "#f7b83d"
+yellowBackgroundColor = "#38280a"
+grayColor = "#9da2a8"
